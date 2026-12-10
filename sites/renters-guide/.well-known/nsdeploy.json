@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "wrenford_renters_guide",
+      "front_man": "living_guide",
+      "aliases": [
+        "wrenford_renters_guide",
+        "living_guide"
+      ],
+      "url": "wrenford_renters_guide"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

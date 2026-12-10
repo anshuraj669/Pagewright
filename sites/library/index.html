@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wrenford Public Library — Ask a librarian</title>
+  <meta name="description" content="Opening hours, events and the free legal clinic at the (made-up) Wrenford Public Library, with an assistant that can ask other agentic websites for you.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="alternate" type="application/json" href="agent-manifest.json" title="Agent manifest">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="9" height="26" rx="1.5" fill="currentColor"/><rect x="16" y="5" width="8" height="29" rx="1.5" fill="currentColor" opacity=".75"/><rect x="26" y="10" width="9" height="24" rx="1.5" transform="rotate(8 30 22)" fill="currentColor" opacity=".55"/></svg>
+    <div><p class="name">Wrenford Public Library</p><p class="sub">12 Lantern Row · open six days a week</p></div>
+  </header>
+
+  <div class="page">
+    <main>
+      <p class="demo"><strong>Demo:</strong> Wrenford is a made-up city. Events and bookings are kept in your browser only.</p>
+      <section class="intro">
+        <h1>Everyone welcome. No card needed.</h1>
+        <p>Books, computers, printing, help with forms, and a free legal clinic every Thursday evening. Ask our assistant anything — for renting questions it can ask the <a id="guide-link" href="#">Wrenford Renters' Guide</a> for you, with your OK.</p>
+      </section>
+
+      <section id="events" aria-labelledby="events-title">
+        <div class="events-head">
+          <h2 id="events-title">What's on</h2>
+          <label>Help with
+            <select id="event-filter">
+              <option value="">Everything</option>
+              <option value="housing">Housing</option>
+              <option value="eviction">Eviction</option>
+              <option value="repairs">Repairs</option>
+              <option value="deposit">Deposits</option>
+              <option value="debt">Debt</option>
+              <option value="benefits">Benefits</option>
+              <option value="computers">Computers</option>
+              <option value="forms">Forms</option>
+              <option value="children">Children</option>
+            </select>
+          </label>
+        </div>
+        <p id="filter-note" class="note" aria-live="polite"></p>
+        <ol id="event-list" class="events"></ol>
+        <form id="booking" class="booking" hidden>
+          <h3>Book a legal clinic place: <span id="booking-what"></span></h3>
+          <input type="hidden" name="session">
+          <label for="booking-name">Your name</label>
+          <input id="booking-name" name="name" maxlength="80" autocomplete="name" required>
+          <button type="submit">Book my place</button>
+          <p class="result" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="info" aria-labelledby="info-title">
+        <h2 id="info-title">Opening hours</h2>
+        <table><tbody id="hours"></tbody></table>
+        <h2>Free services</h2>
+        <ul id="services"></ul>
+      </section>
+    </main>
+
+    <aside id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask a librarian</h2>
+      <p class="assistant-note">Your messages go to the AI provider you choose below. Before the assistant asks another website, you see who and what, and decide.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. The page still works on its own.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <details class="agents-drawer" open><summary>Agents working for you</summary><div data-ns-slot="agents"></div></details>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </aside>
+  </div>
+  <footer class="foot">An <a href="https://github.com/cognizant-ai-labs/agentic-web">open agentic website</a>: <a href="agent-manifest.json">agent-manifest.json</a> · <a href="wrenford_library.network.json">network</a>. Built with webmcp-agentify. Apache-2.0.</footer>
+</body>
+</html>

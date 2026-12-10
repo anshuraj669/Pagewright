@@ -1,0 +1,86 @@
+{
+  "brand": "Wrenford Public Library",
+  "networks": [
+    {
+      "name": "wrenford_library",
+      "front_man": "library_desk",
+      "hocon": "./wrenford_library.network.json",
+      "description": "Ask about the library's hours, events and free legal clinic, and get help with a renting problem from the Wrenford Renters' Guide.",
+      "tags": [
+        "agentified-website",
+        "webmcp",
+        "library"
+      ],
+      "sample_queries": [
+        "When is the next free legal clinic, and can you book me a place?",
+        "My landlord gave me a pay or quit notice on Monday. Can you help?",
+        "What are your opening hours on Saturday?",
+        "Can you renew my library books?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "{{RENTERS_GUIDE_ORIGIN}}"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the Wrenford Renters' Guide, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "wrenford_library",
+    "front_man": "library_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#7b2d26"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "wrenford_library",
+        "front_man": "library_desk",
+        "aliases": [
+          "wrenford_library",
+          "library_desk"
+        ],
+        "url": "wrenford_library"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "book_clinic_place",
+      "find_events",
+      "get_library_info",
+      "show_events"
+    ]
+  },
+  "webmcp": {
+    "adapter": "webmcp-agentify/0.1",
+    "note": "Every action above is a WebMCP tool this page registers on document.modelContext; browser agents can call the same tools natively."
+  }
+}

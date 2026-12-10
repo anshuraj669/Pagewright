@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pagewright Studio — WebMCP to Open Agentic Web</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="lib/webmcp-agentify/studio/studio.css">
+  <script type="module" src="lib/webmcp-agentify/studio/studio.js"></script>
+</head>
+<body>
+  <header class="s-top">
+    <div>
+      <p class="s-kicker">webmcp-agentify</p>
+      <h1>Pagewright Studio</h1>
+      <p class="s-lede">Any page that registers <a href="https://github.com/webmachinelearning/webmcp">WebMCP</a> tools can become an <a href="https://github.com/cognizant-ai-labs/agentic-web">open agentic website</a>. This studio reads the tools of <a id="s-page-link" href="./">this site's page</a>, shows how each one becomes a spec site action, checks the published manifest, and writes the files a new site needs.</p>
+    </div>
+    <div class="s-flow" aria-hidden="true">
+      <span>document.modelContext<br><small>registerTool()</small></span>
+      <b>→</b>
+      <span>webmcp-agentify<br><small>effects · schemas · results</small></span>
+      <b>→</b>
+      <span>agent-manifest.json<br><small>+ network.json · runtime</small></span>
+    </div>
+  </header>
+
+  <main class="s-main">
+    <section class="s-card">
+      <div class="s-row">
+        <h2>1. The page's WebMCP tools</h2>
+        <p id="s-env" class="s-badge">Loading the page…</p>
+      </div>
+      <p class="s-hint">Effects come from WebMCP annotations: <code>readOnlyHint</code> → <b>read</b> (runs at once), <code>consequentialHint</code> → <b>irreversible</b> (the visitor confirms first), otherwise <b>write</b> (runs at once, undoable on the page). A tool with no annotations is treated as irreversible, to fail safe.</p>
+      <div class="s-table-wrap">
+        <table class="s-table">
+          <thead><tr><th>Tool</th><th>WebMCP hints</th><th>Site action</th><th>Why</th><th>Schema changes</th></tr></thead>
+          <tbody id="s-tools"><tr><td colspan="5">Reading tools…</td></tr></tbody>
+        </table>
+      </div>
+      <div id="s-skipped"></div>
+    </section>
+
+    <section class="s-card">
+      <div class="s-row">
+        <h2>2. Published manifest check</h2>
+        <p id="s-check" class="s-badge">Checking…</p>
+      </div>
+      <p class="s-hint">The runtime offers an action to agents only if its name is in <code>agent-manifest.json → actions.agentTools</code>. This compares the live page with the published file.</p>
+      <ul id="s-check-list" class="s-list"></ul>
+    </section>
+
+    <section class="s-card">
+      <h2>3. Try a tool on the live page</h2>
+      <p class="s-hint">Arguments are checked with the runtime's own validator against the converted schema, then the tool runs on the page below through <code>executeTool()</code>, exactly as the agent's call would.</p>
+      <div class="s-try">
+        <label>Tool <select id="s-try-tool"></select></label>
+        <label class="s-grow">Arguments (JSON) <textarea id="s-try-args" rows="6" spellcheck="false">{}</textarea></label>
+        <div class="s-try-actions"><button id="s-try-run" type="button">Validate and run</button><span id="s-try-effect"></span></div>
+        <pre id="s-try-out" class="s-out" aria-live="polite"></pre>
+      </div>
+      <iframe id="s-frame" title="The page under inspection" src="./"></iframe>
+    </section>
+
+    <section class="s-card">
+      <h2>4. Files for a new site</h2>
+      <p class="s-hint">Starting a site from scratch? These are generated from the tools above. Put <code>export const registerActions = agentify();</code> in <code>site-actions.js</code>, then build the network with the runtime's <code>build_network.mjs</code>.</p>
+      <div class="s-gen">
+        <label>Site name <input id="s-site-name" value="My site"></label>
+        <div class="s-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected="true" data-tab="actions">actions block</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="manifest">agent-manifest.json</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="hocon">network .hocon</button>
+          <button type="button" role="tab" aria-selected="false" data-tab="module">site-actions.js</button>
+        </div>
+        <pre id="s-gen-out" class="s-out s-code"></pre>
+        <div class="s-try-actions"><button id="s-copy" type="button">Copy</button><button id="s-download" type="button" class="s-ghost">Download</button></div>
+      </div>
+    </section>
+  </main>
+  <footer class="s-foot">webmcp-agentify · Apache-2.0 · Works with the native <code>document.modelContext</code> (Chrome) or its polyfill in any browser.</footer>
+</body>
+</html>

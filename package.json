@@ -1,0 +1,23 @@
+{
+  "name": "pagewright",
+  "private": true,
+  "type": "module",
+  "description": "Pagewright: web pages that rearrange themselves around the visitor, and webmcp-agentify, its WebMCP -> Open Agentic Web adapter.",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs --target local",
+    "build:public": "node scripts/build.mjs --target public",
+    "check": "node scripts/build.mjs --check",
+    "test": "node --test \"packages/webmcp-agentify/test/*.test.mjs\" \"sites/*/tests/*.test.mjs\"",
+    "serve:guide": "node vendor/agentify-website/scripts/serve_site.mjs sites/renters-guide --port 8180 --open-as 127.0.0.1",
+    "serve:library": "node vendor/agentify-website/scripts/serve_site.mjs sites/library --port 8181 --open-as localhost",
+    "e2e": "node tools/e2e/e2e.mjs",
+    "scripted-llm": "node tools/e2e/scripted-llm.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.0"
+  }
+}

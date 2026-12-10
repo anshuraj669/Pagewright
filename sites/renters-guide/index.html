@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wrenford Renters' Guide — a page that rearranges itself around you</title>
+  <meta name="description" content="A living guide to renting in the made-up city of Wrenford. Tell it your situation and it rearranges itself, in plain words, with your deadlines worked out. An open agentic website.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Agent discovery: the public agent network of this page (Open Agentic Web MVP 0.3). -->
+  <link rel="alternate" type="application/json" href="agent-manifest.json" title="Agent manifest">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#guide">Skip to the guide</a>
+  <header class="top">
+    <div class="brand">
+      <svg class="crest" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 5 9v10c0 9 6.3 15.5 15 18 8.7-2.5 15-9 15-18V9L20 3Z" fill="currentColor"/><path d="M12 22h16M14 22v-6l6-4 6 4v6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
+      <div>
+        <p class="brand-name">Wrenford Renters' Guide</p>
+        <p class="brand-sub">City of Wrenford · Housing</p>
+      </div>
+    </div>
+    <nav class="top-links" aria-label="About this site">
+      <a href="#how-it-works">How it works</a>
+      <a href="studio.html">For developers</a>
+    </nav>
+  </header>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <p class="eyebrow">A Pagewright page</p>
+      <h1 id="hero-title">This guide rearranges itself around you.</h1>
+      <p class="lede">Renting rules are long, and most of them won't apply to you today. Say who you are and what is happening, and the page puts what matters first, hides what doesn't, and switches to plain words. Nothing is rewritten: every word is the guide's own.</p>
+    </div>
+    <div class="chooser" role="group" aria-labelledby="chooser-title">
+      <p id="chooser-title" class="chooser-title">Arrange this page for me</p>
+      <div class="persona-row">
+        <button type="button" class="persona" data-persona="renter" aria-pressed="false"><span aria-hidden="true">🏠</span> I rent my home</button>
+        <button type="button" class="persona" data-persona="landlord" aria-pressed="false"><span aria-hidden="true">🔑</span> I rent out a home</button>
+        <button type="button" class="persona ghost" data-persona="everyone" aria-pressed="false">Show everything</button>
+      </div>
+      <label class="situation-label" for="situation">What's happening?</label>
+      <select id="situation">
+        <option value="">Nothing urgent, just reading</option>
+        <option value="eviction">An eviction notice or a court paper</option>
+        <option value="repairs">Repairs that are not getting done</option>
+        <option value="deposit">A security deposit</option>
+        <option value="rent-increase">A rent increase</option>
+        <option value="discrimination">Unfair treatment or discrimination</option>
+        <option value="moving-out">Moving out</option>
+        <option value="moving-in">Moving in or signing a lease</option>
+        <option value="first-rental">Renting out a home for the first time</option>
+      </select>
+      <label class="plain-label"><input type="checkbox" id="plain-toggle"> Plain words everywhere</label>
+      <p class="chooser-or">…or just tell the assistant, in your own words. <span aria-hidden="true">→</span></p>
+    </div>
+  </section>
+
+  <div id="adapt-banner" class="adapt-banner" role="status" hidden>
+    <div class="banner-main">
+      <p class="banner-title"><span class="pulse" aria-hidden="true"></span> Arranged for: <strong data-banner-goal></strong> <span class="banner-source" data-banner-source></span></p>
+      <details class="banner-details">
+        <summary>What changed</summary>
+        <ul data-banner-changes></ul>
+      </details>
+    </div>
+    <div class="banner-actions">
+      <a id="share-link" class="banner-link" href="./">Copy a link to this view</a>
+      <button type="button" data-banner-undo>Undo</button>
+      <button type="button" data-banner-reset class="strong">Show the full guide</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Sections in the order shown">
+      <p class="toc-title">On this page</p>
+      <ol id="toc"></ol>
+    </nav>
+
+    <main>
+      <p class="disclaimer"><strong>Demo:</strong> Wrenford is a made-up city. These rules are invented for this demonstration and are not legal advice anywhere.</p>
+      <div id="guide" class="guide"></div>
+      <div id="hidden-tray" class="hidden-tray" hidden></div>
+
+      <section id="how-it-works" class="how" aria-labelledby="how-title">
+        <h2 id="how-title">How this page works</h2>
+        <ol class="how-steps">
+          <li><strong>One set of page tools.</strong> The page registers its abilities — read the page, rearrange it, work out a deadline, fill the repair letter, request a callback — as standard <a href="https://github.com/webmachinelearning/webmcp">WebMCP</a> tools.</li>
+          <li><strong>An open agent network.</strong> <a href="lib/webmcp-agentify/README.md">webmcp-agentify</a> turns those tools into actions for this site's published <a href="agent-manifest.json">agent network</a>, which runs in your browser on the AI provider and key you choose.</li>
+          <li><strong>You stay in charge.</strong> Rearranging is instant and always undoable. Anything that can't be undone, like a callback request, asks you first.</li>
+          <li><strong>Other sites can ask it too.</strong> Another agentic website — like the <a id="library-link" href="#">Wrenford Public Library</a> — can run this guide's network after you agree, and get back a link that opens this page already arranged for you.</li>
+        </ol>
+      </section>
+    </main>
+
+    <aside id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <div class="assistant-inner">
+        <h2 id="assistant-heading">Ask the guide</h2>
+        <p class="assistant-note">Your messages and this page's content go to the AI provider you choose below. The page asks you before anything that can't be undone.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. The page still works on its own.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div data-ns-slot="chat"></div>
+          <details class="agents-drawer"><summary>Agents working for you</summary><div data-ns-slot="agents"></div></details>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <p>An <a href="https://github.com/cognizant-ai-labs/agentic-web">open agentic website</a> (MVP Profile 0.3). Public agent files: <a href="agent-manifest.json">agent-manifest.json</a> · <a href="wrenford_renters_guide.network.json">network</a> · <a href="links.json">links.json</a>.</p>
+    <p>Built with <a href="studio.html">webmcp-agentify</a>. Open source under Apache-2.0. Wrenford and its rules are fictional.</p>
+  </footer>
+</body>
+</html>

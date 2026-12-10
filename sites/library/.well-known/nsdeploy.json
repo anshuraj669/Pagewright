@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "wrenford_library",
+      "front_man": "library_desk",
+      "aliases": [
+        "wrenford_library",
+        "library_desk"
+      ],
+      "url": "wrenford_library"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

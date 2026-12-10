@@ -1,0 +1,11 @@
+{
+  "_comment": "Where each site is served. 'local' matches the npm serve scripts; replace 'public' with your real Cloudflare Pages (or other HTTPS) addresses before 'npm run build -- --target public'.",
+  "local": {
+    "renters-guide": "http://127.0.0.1:8180",
+    "library": "http://localhost:8181"
+  },
+  "public": {
+    "renters-guide": "https://pagewright-guide.pages.dev",
+    "library": "https://pagewright-library.pages.dev"
+  }
+}

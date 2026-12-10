@@ -1,0 +1,94 @@
+{
+  "brand": "Wrenford Renters' Guide",
+  "networks": [
+    {
+      "name": "wrenford_renters_guide",
+      "front_man": "living_guide",
+      "hocon": "./wrenford_renters_guide.network.json",
+      "description": "Tell it your renting situation and it rearranges this guide around you, explains the rules in plain words and works out your deadlines.",
+      "tags": [
+        "agentified-website",
+        "webmcp",
+        "pagewright",
+        "housing"
+      ],
+      "sample_queries": [
+        "My landlord gave me a paper saying pay or quit. I got it on Monday. What do I do?",
+        "I'm a landlord and my tenant says the heating is broken. How fast do I have to fix it?",
+        "Can you make this page simpler? I just need the deposit rules.",
+        "When is the next free legal clinic at the library?",
+        "Can you pay my rent for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "{{LIBRARY_ORIGIN}}"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the Wrenford Public Library, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "wrenford_renters_guide",
+    "front_man": "living_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f4e5f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "wrenford_renters_guide",
+        "front_man": "living_guide",
+        "aliases": [
+          "wrenford_renters_guide",
+          "living_guide"
+        ],
+        "url": "wrenford_renters_guide"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "adapt_page",
+      "calculate_notice_deadline",
+      "fill_deadline_calculator",
+      "fill_repair_letter",
+      "get_page_state",
+      "read_section",
+      "request_help_callback",
+      "reset_page",
+      "suggest_layout",
+      "undo_page_change"
+    ]
+  },
+  "webmcp": {
+    "adapter": "webmcp-agentify/0.1",
+    "note": "Every action above is a WebMCP tool this page registers on document.modelContext; browser agents can call the same tools natively."
+  }
+}

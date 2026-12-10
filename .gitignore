@@ -1,0 +1,6 @@
+node_modules/
+tools/e2e/screenshots/
+tools/e2e/llm-requests.jsonl
+.DS_Store
+.
+SUBMISSION.md

@@ -1,0 +1,65 @@
+/* Wrenford Public Library: warm, bookish, distinct from the guide. */
+:root { --ink: #2a2320; --muted: #6b5f58; --paper: #f7f3ee; --card: #fff; --line: #e3d9cf; --brand: #7b2d26; --brand-2: #9a3d33; --green: #2f5d50; --gold: #c8922f; --font: "Segoe UI", system-ui, -apple-system, sans-serif; --serif: Georgia, "Times New Roman", serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--font); }
+a { color: var(--brand-2); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.top { display: flex; align-items: center; gap: 14px; padding: 14px clamp(16px, 4vw, 48px); background: var(--brand); color: #fff; }
+.logo { width: 38px; height: 38px; color: #f2d7a6; }
+.name { margin: 0; font: 700 20px var(--serif); }
+.sub { margin: 0; font-size: 13px; opacity: .85; }
+.page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); gap: 28px; padding: 24px clamp(16px, 3vw, 40px) 40px; align-items: start; }
+.demo { margin: 0 0 16px; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 10px; background: #fff; font-size: 14px; color: var(--muted); }
+.intro h1 { margin: 0 0 8px; font: 700 clamp(28px, 3.5vw, 38px)/1.15 var(--serif); color: var(--brand); }
+.intro p { margin: 0 0 24px; font-size: 18px; color: var(--muted); max-width: 62ch; }
+h2 { font: 700 22px var(--serif); color: var(--brand); margin: 0 0 8px; }
+.events-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.events-head select { font: 15px var(--font); padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line); margin-left: 6px; }
+.note { min-height: 1.4em; margin: 4px 0; color: var(--green); font-weight: 600; font-size: 14px; }
+.events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.event { display: grid; grid-template-columns: 84px 1fr auto; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.event.is-clinic { border-left: 5px solid var(--green); }
+.event-date { display: flex; flex-direction: column; align-items: center; padding: 6px; border-radius: 10px; background: #f3ebe1; font-size: 13px; text-align: center; }
+.event-date strong { font-size: 16px; color: var(--brand); }
+.event h3 { margin: 0; font-size: 17px; }
+.event p { margin: 2px 0; font-size: 14px; }
+.event-meta { color: var(--muted); }
+.book, .booking button { font: 600 14px var(--font); padding: 8px 14px; border-radius: 999px; border: 0; background: var(--green); color: #fff; cursor: pointer; }
+.book:disabled { background: #b9b0a8; cursor: default; }
+.booking { margin-top: 14px; padding: 14px; background: #eef4f1; border-radius: 12px; display: grid; gap: 6px; max-width: 420px; }
+.booking h3 { margin: 0 0 4px; font-size: 16px; }
+.booking input { font: 15px var(--font); padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.result.ok { color: var(--green); font-weight: 600; }
+.result.error { color: #a3341f; font-weight: 600; }
+.info { margin-top: 28px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.info table { border-collapse: collapse; margin-bottom: 16px; }
+.info th { text-align: left; padding: 2px 18px 2px 0; font-weight: 600; }
+.foot { padding: 18px clamp(16px, 4vw, 48px); border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+.assistant { position: sticky; top: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; box-shadow: 0 8px 24px rgba(42, 35, 32, .07); max-height: calc(100vh - 32px); overflow: auto; }
+.assistant h2 { margin: 0 0 4px; }
+.assistant-note, #assistant-status { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.agents-drawer { margin: 8px 0; font-size: 14px; }
+.agents-drawer summary { cursor: pointer; color: var(--brand-2); }
+#agent-app { --ns-font: var(--font); --ns-bg: #fff; --ns-fg: #2a2320; --ns-primary: #7b2d26; --ns-accent: #2f5d50; --ns-border: #e3d9cf; --ns-panelbg: #fff; --ns-msgbg: #f5efe8; --ns-muted: #6b5f58; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(540px, calc(100vh - 300px)); min-height: 340px; }
+#agent-app .ns-chat { background: var(--ns-bg); }
+#agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app button { margin: 0; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em var(--font); }
+body > dialog button { margin-right: 8px; }
+.assistant-review { max-width: 560px; width: 85%; border: 1px solid var(--line); border-radius: 16px; padding: 24px; font: 16px var(--font); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+.assistant-review::backdrop { background: rgba(42, 35, 32, .45); }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-review button { font: 600 15px var(--font); padding: 9px 16px; border-radius: 999px; background: var(--green); color: #fff; border: 1px solid var(--green); cursor: pointer; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+@media (max-width: 900px) { .page { grid-template-columns: 1fr; } .assistant { position: static; max-height: none; } .event { grid-template-columns: 70px 1fr; } .event .book { grid-column: 2; justify-self: start; } }
