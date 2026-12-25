@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "id": "bobs-bikes",
+  "name": "Bob's Bikes",
+  "kind": "bike shop",
+  "address": "40 Canal Street, Millbrook",
+  "timezone": "Millbrook",
+  "hours": {
+    "monday": "9am-6pm",
+    "sat": [["10:00", "16:00"]]
+  },
+  "offerings": [
+    { "name": "Puncture repair", "price": "£8" }
+  ],
+  "contact": {}
+}

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "late-pharmacy",
+  "name": "Millbrook Late Pharmacy",
+  "kind": "health",
+  "tagline": "Open until midnight every day, and until 2am at weekends",
+  "about": "An independent pharmacy on the High Street with a pharmacist on duty whenever we're open. We dispense prescriptions, give vaccinations and offer free health checks.\n\nThe website and its assistant can tell you our hours and services, but they can't give medical advice. For that, ask the pharmacist or call 111. In an emergency, call 999.\n\nMillbrook is a made-up neighbourhood: this pharmacy is a demo of Shop Kit.",
+  "address": "88 High Street, Millbrook",
+  "area": "Millbrook",
+  "timezone": "Europe/London",
+  "currency": "GBP",
+  "locale": "en-GB",
+  "hours": {
+    "mon": [["08:00", "24:00"]],
+    "tue": [["08:00", "24:00"]],
+    "wed": [["08:00", "24:00"]],
+    "thu": [["08:00", "24:00"]],
+    "fri": [["08:00", "24:00"]],
+    "sat": [["00:00", "02:00"], ["09:00", "24:00"]],
+    "sun": [["00:00", "02:00"], ["10:00", "24:00"]]
+  },
+  "closures": [
+    { "from": "2026-12-25", "note": "Christmas Day" }
+  ],
+  "offerings": [
+    { "name": "NHS prescriptions", "description": "Bring your paper prescription, or ask your GP to send it to us. Most are ready within 20 minutes.", "tags": ["prescriptions"] },
+    { "name": "Repeat prescription collection", "price": 0, "description": "We collect repeat prescriptions from Millbrook Surgery for you.", "tags": ["prescriptions"] },
+    { "name": "Flu vaccination", "price": 16, "description": "Free on the NHS if you're eligible. Walk in or book a time.", "tags": ["vaccinations"] },
+    { "name": "Travel vaccinations", "price": 40, "priceFrom": true, "description": "Book at least four weeks before you travel.", "tags": ["vaccinations", "travel"] },
+    { "name": "Blood pressure check", "price": 0, "description": "Free, in our private consultation room.", "tags": ["health-check"] },
+    { "name": "Emergency contraception", "price": 0, "description": "Free and confidential. Ask at the counter for a private chat with the pharmacist.", "tags": ["sexual-health"] },
+    { "name": "Paracetamol, 16 tablets", "price": 0.6, "tags": ["medicines", "open-late"] },
+    { "name": "Hay fever tablets", "price": 3.5, "priceFrom": true, "tags": ["medicines", "open-late"] },
+    { "name": "Baby formula and nappies", "description": "The main brands, until midnight.", "tags": ["baby", "open-late"] }
+  ],
+  "faqs": [
+    { "q": "Is a pharmacist always there?", "a": "Yes. A pharmacist is on duty for every hour we're open, including late at night." },
+    { "q": "Can the website assistant give me medical advice?", "a": "No. It can tell you our hours and services. For advice, speak to the pharmacist or call 111. In an emergency, call 999." },
+    { "q": "Do I have to pay for prescriptions?", "a": "In England most adults pay the NHS prescription charge. Children, over-60s and some others get them free. Ask us if you're not sure." },
+    { "q": "Can I get my flu jab without booking?", "a": "Yes, walk in any time we're open. If you'd rather not wait, phone us to book a time." },
+    { "q": "Is there step-free access?", "a": "Yes, the entrance is step-free and the consultation room is on the ground floor." }
+  ],
+  "contact": {
+    "phone": "+44 20 7946 0789",
+    "email": "pharmacy@millbrooklate.example"
+  },
+  "booking": {
+    "via": "phone",
+    "options": ["Flu vaccination", "Travel vaccinations", "Blood pressure check"],
+    "maxPeople": 4,
+    "note": "Phone us to book a vaccination or health check. Walk-ins are welcome too."
+  },
+  "theme": { "primary": "#1f6e64" }
+}

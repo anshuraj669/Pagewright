@@ -1,0 +1,94 @@
+{
+  "brand": "Corner Café",
+  "networks": [
+    {
+      "name": "corner_cafe",
+      "front_man": "shop_assistant",
+      "hocon": "./corner_cafe.network.json",
+      "description": "Ask Corner Café (Coffee, soup and fresh bakes on Mill Lane), a café in Millbrook: opening times, what it offers and prices, and the owner's answers to common questions, with help to book.",
+      "tags": [
+        "agentified-website",
+        "webmcp",
+        "shop-kit",
+        "kind-cafe"
+      ],
+      "sample_queries": [
+        "Is Corner Café open now?",
+        "Do you have anything vegan?",
+        "Do you have Wi-Fi and plugs?",
+        "Can I book a table for 2 on Saturday at 11:00?",
+        "Can you order a taxi for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "corner_cafe",
+    "front_man": "shop_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#8a4b2a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "corner_cafe",
+        "front_man": "shop_assistant",
+        "aliases": [
+          "corner_cafe",
+          "shop_assistant"
+        ],
+        "url": "corner_cafe"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_shop_info",
+      "check_opening",
+      "search_offerings",
+      "get_answers",
+      "prepare_booking"
+    ]
+  },
+  "shop": {
+    "kit": "shop-kit/0.1",
+    "kind": "cafe",
+    "area": "Millbrook",
+    "timezone": "Europe/London",
+    "details": "./business.json"
+  },
+  "webmcp": {
+    "adapter": "webmcp-agentify/0.1",
+    "note": "Every action above is a WebMCP tool this page registers on document.modelContext; browser agents can call the same tools natively."
+  }
+}

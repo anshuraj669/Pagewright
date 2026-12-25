@@ -65,6 +65,81 @@ function decide(body) {
     const last = turn.filter((m) => m.role === "tool").at(-1)?.content || "";
     return { content: `The Wrenford Renters' Guide says: ${last.slice(0, 600)}\n\nI can also book you a free legal clinic place on Thursday.` };
   }
+  if (sys.includes("You are the neighbourhood helper for ")) {
+    // The neighbourhood helper: find shops, show them on the page, then ask the best shop's
+    // own assistant (a partner tool, after the resident's consent card).
+    const found = () => {
+      for (const m of turn.filter((x) => x.role === "tool")) {
+        try {
+          const inner = JSON.parse(m.content).result ?? JSON.parse(m.content);
+          if (Array.isArray(inner.shops)) return inner;
+        } catch {}
+      }
+      return null;
+    };
+    const args = /vegan/i.test(userText) ? { query: "vegan lunch", open: "now" } : /pharmacy/i.test(userText) ? { query: "pharmacy", open: "late" } : { open: "now" };
+    if (!called.includes("website_find_shops")) return { tool_calls: [{ name: "website_find_shops", args }] };
+    const shops = found()?.shops ?? [];
+    if (!tools.includes("website_show_on_page")) {
+      // Called by another site: answer from the reads alone.
+      return { content: `In Millbrook: ${shops.map((s) => `${s.name} (${s.status}) ${s.page}`).join("; ") || "no shop fits"}.` };
+    }
+    if (!called.includes("website_show_on_page")) return { tool_calls: [{ name: "website_show_on_page", args }] };
+    const best = shops[0];
+    if (best && tools.includes(best.ask_tool) && !called.includes(best.ask_tool)) {
+      const request = /vegan/i.test(userText) ? "What vegan lunch do you have, and are you open now?" : "Are you open late tonight, and do you have hay fever tablets?";
+      return { tool_calls: [{ name: best.ask_tool, args: { request } }] };
+    }
+    // A partner's reply comes as {cruse, text, source}: pass on its text, as a model would.
+    const raw = turn.filter((m) => m.role === "tool").at(-1)?.content || "";
+    let reply = raw;
+    try { reply = JSON.parse(raw).text ?? raw; } catch {}
+    if (!best) return { content: "No shop fits that right now. Try fewer words." };
+    if (!reply || /declined|^Skipped|Error from/i.test(reply)) {
+      return { content: `${best.name} didn't answer, so this is from its own page: ${best.status}${best.open_after_10pm ? ", and it's open after 10pm tonight" : ""}. ${best.page}` };
+    }
+    return { content: `${best.name} says: ${reply.slice(0, 500)}\n\nIts page: ${best.page}` };
+  }
+
+  if (sys.includes("You are the assistant on the website of ")) {
+    // A Shop Kit shop: on its own page, or called by another site (no booking tool then).
+    const latest = (prefix) => {
+      const all = turn.filter((m) => m.role === "tool");
+      for (let i = all.length - 1; i >= 0; i--) {
+        try {
+          const v = JSON.parse(all[i].content);
+          const inner = v.result ?? v;
+          if (prefix === "info" && inner.open_now) return inner;
+          if (prefix === "items" && Array.isArray(inner.items)) return inner;
+          if (prefix === "booking" && ("summary" in inner || "reason" in inner)) return inner;
+        } catch {}
+      }
+      return null;
+    };
+    if (!called.includes("website_get_shop_info")) return { tool_calls: [{ name: "website_get_shop_info", args: {} }] };
+    const info = latest("info");
+    if (/book/i.test(userText) && tools.includes("website_prepare_booking")) {
+      if (!called.includes("website_prepare_booking")) {
+        // The first Saturday at least 3 days after the shop's local date, which keeps clear
+        // of the demo café's Christmas closure on Saturday 26 December.
+        const [y, m, d] = info.local_time.slice(0, 10).split("-").map(Number);
+        const today = new Date(Date.UTC(y, m - 1, d));
+        let ahead = (6 - today.getUTCDay() + 7) % 7;
+        if (ahead < 3) ahead += 7;
+        const date = new Date(today.getTime() + ahead * 86400000).toISOString().slice(0, 10);
+        return { tool_calls: [{ name: "website_prepare_booking", args: { what: "Table", date, time: "11:00", people: 2, name: "Ana Silva" } }] };
+      }
+      const booking = latest("booking");
+      return { content: booking?.ok ? `Your booking message is ready on the page: ${booking.summary}. Press "Open the email" to send it; ${info.name} replies to confirm.` : `I couldn't prepare that: ${booking?.reason}` };
+    }
+    if (/vegan/i.test(userText) && !called.includes("website_search_offerings")) {
+      return { tool_calls: [{ name: "website_search_offerings", args: { query: "vegan" } }] };
+    }
+    const items = latest("items");
+    const list = items ? ` Vegan options: ${items.items.map((i) => `${i.name} (${i.price})`).join(", ")}.` : "";
+    return { content: `${info.name}: ${info.open_now}.${list} Shop page: ${info.page}` };
+  }
+
   return { content: "I am a scripted test model." };
 }
 

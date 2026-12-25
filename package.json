@@ -8,14 +8,25 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node scripts/build.mjs --target local",
-    "build:public": "node scripts/build.mjs --target public",
-    "check": "node scripts/build.mjs --check",
-    "test": "node --test \"packages/webmcp-agentify/test/*.test.mjs\" \"sites/*/tests/*.test.mjs\"",
+    "build": "node scripts/build.mjs --target local && node packages/shop-kit/make-shop.mjs && node packages/shop-kit/make-maker.mjs && node packages/neighbourhood/make-neighbourhood.mjs",
+    "build:public": "node scripts/build.mjs --target public && node packages/shop-kit/make-shop.mjs && node packages/shop-kit/make-maker.mjs && node packages/neighbourhood/make-neighbourhood.mjs --target public",
+    "check": "node scripts/build.mjs --check && node packages/shop-kit/make-shop.mjs --check && node packages/neighbourhood/make-neighbourhood.mjs --check",
+    "test": "node --test \"packages/webmcp-agentify/test/*.test.mjs\" \"packages/shop-kit/test/*.test.mjs\" \"packages/neighbourhood/test/*.test.mjs\" \"sites/*/tests/*.test.mjs\"",
     "serve:guide": "node vendor/agentify-website/scripts/serve_site.mjs sites/renters-guide --port 8180 --open-as 127.0.0.1",
     "serve:library": "node vendor/agentify-website/scripts/serve_site.mjs sites/library --port 8181 --open-as localhost",
     "e2e": "node tools/e2e/e2e.mjs",
-    "scripted-llm": "node tools/e2e/scripted-llm.mjs"
+    "scripted-llm": "node tools/e2e/scripted-llm.mjs",
+    "build:shops": "node packages/shop-kit/make-shop.mjs && node packages/shop-kit/make-maker.mjs",
+    "serve:cafe": "node vendor/agentify-website/scripts/serve_site.mjs sites/shops/corner-cafe --port 8190 --open-as 127.0.0.1",
+    "serve:keys": "node vendor/agentify-website/scripts/serve_site.mjs sites/shops/corner-keys --port 8193 --open-as 127.0.0.1",
+    "serve:pharmacy": "node vendor/agentify-website/scripts/serve_site.mjs sites/shops/late-pharmacy --port 8194 --open-as 127.0.0.1",
+    "serve:broken": "node vendor/agentify-website/scripts/serve_site.mjs sites/broken-shop --port 8199 --open-as 127.0.0.1",
+    "serve:helper": "node vendor/agentify-website/scripts/serve_site.mjs sites/neighbourhood --port 8200 --open-as localhost",
+    "e2e:shop": "node tools/e2e/e2e-shop.mjs",
+    "serve:maker": "node vendor/agentify-website/scripts/serve_site.mjs sites/shop-maker --port 8191 --open-as 127.0.0.1",
+    "e2e:maker": "node tools/e2e/e2e-maker.mjs",
+    "e2e:helper": "node tools/e2e/e2e-helper.mjs",
+    "e2e:agents": "node tools/e2e/e2e-agents.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.49.0"

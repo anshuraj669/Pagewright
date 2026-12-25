@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neighbourhood helper</title>
+  <meta name="description" content="What's open nearby and what each shop offers, from the shops' own websites.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="helper.css">
+  <link rel="stylesheet" href="assistant.css">
+  <link rel="alternate" type="application/json" href="shops-index.json" title="Every shop listed here, for other sites and agents">
+  <script type="module" src="js/helper.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#results">Skip to the shops</a>
+  <a class="skip" href="#assistant">Skip to the assistant</a>
+  <header class="top">
+    <div class="wrap">
+      <p class="eyebrow">Neighbourhood helper</p>
+      <h1 id="title">Shops nearby</h1>
+      <p id="about" class="lede"></p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <div class="finder-column">
+    <form id="finder" class="finder" role="search" aria-label="Find a shop">
+      <label class="search">
+        <span class="visually-hidden">What are you looking for?</span>
+        <input id="q" name="q" type="search" placeholder="What are you looking for? Try “vegan lunch” or “car key”" autocomplete="off" maxlength="100">
+      </label>
+      <div id="quick" class="quick" aria-label="Quick filters"></div>
+      <div class="more">
+        <label>Kind of shop
+          <select id="kind" name="kind"><option value="">Any</option></select>
+        </label>
+        <label>When
+          <select id="day" name="day"><option value="">Now</option></select>
+        </label>
+        <label id="time-label" hidden>At
+          <input id="time" name="time" type="time" value="12:00" step="900">
+        </label>
+        <button id="clear" type="button" class="link">Clear all</button>
+      </div>
+    </form>
+
+    <p id="summary" class="summary" role="status" aria-live="polite"></p>
+    <ol id="results" class="results" aria-label="Shops"></ol>
+
+    <details id="not-listed" class="not-listed" hidden>
+      <summary></summary>
+      <p class="muted">These shops asked to join, but their website has problems the helper can't work around. Each problem is in the shop's own files, so the owner can fix it.</p>
+      <ul></ul>
+    </details>
+    </div>
+
+    <aside id="assistant" class="assistant-column" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the helper</h2>
+      <p>Say what you need in your own words. It searches the shops above, and can ask a shop's own assistant when you agree.</p>
+      <p class="assistant-note muted">Your messages and the shops' details go to the AI provider you choose in the settings below. A shop only hears from you after you press Allow on its card.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the filters.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div data-ns-slot="chat"></div>
+        <details class="agents-drawer"><summary>Agents working for you</summary><div data-ns-slot="agents"></div></details>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="foot wrap">
+    <p>Every fact here comes from the shops' own websites, from the <code>business.json</code> each owner made with Shop Kit. Opening times are worked out in the neighbourhood's own time, and nothing you search for leaves this page.</p>
+    <p>For other sites and agents: <a href="shops-index.json">shops-index.json</a> lists every shop, with its page and agent network, and <a href="agent-manifest.json">agent-manifest.json</a> describes this helper's own assistant.</p>
+  </footer>
+</body>
+</html>

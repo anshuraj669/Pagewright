@@ -1,0 +1,623 @@
+{
+  "version": 1,
+  "name": "Millbrook",
+  "about": "Find what's open in Millbrook and what each shop offers, from the shops' own websites. Millbrook is a made-up neighbourhood: this helper is a demo of Shop Kit.",
+  "timezone": "Europe/London",
+  "target": "local",
+  "shops": [
+    {
+      "url": "http://127.0.0.1:8190/",
+      "network": "http://127.0.0.1:8190/corner_cafe",
+      "ask_tool": "corner_cafe",
+      "business": {
+        "version": 1,
+        "id": "corner-cafe",
+        "name": "Corner Café",
+        "kind": "cafe",
+        "tagline": "Coffee, soup and fresh bakes on Mill Lane",
+        "about": "A small neighbourhood café run by Priya and Tom since 2019. We bake every morning, make soup from whatever the market has, and keep a corner for laptops on weekdays.\n\nMillbrook is a made-up neighbourhood: this café is a demo of Shop Kit.",
+        "address": "12 Mill Lane, Millbrook",
+        "area": "Millbrook",
+        "timezone": "Europe/London",
+        "currency": "GBP",
+        "locale": "en-GB",
+        "hours": {
+          "mon": [
+            [
+              "07:30",
+              "17:00"
+            ]
+          ],
+          "tue": [
+            [
+              "07:30",
+              "17:00"
+            ]
+          ],
+          "wed": [
+            [
+              "07:30",
+              "17:00"
+            ]
+          ],
+          "thu": [
+            [
+              "07:30",
+              "17:00"
+            ]
+          ],
+          "fri": [
+            [
+              "07:30",
+              "17:00"
+            ]
+          ],
+          "sat": [
+            [
+              "08:30",
+              "16:00"
+            ]
+          ],
+          "sun": [
+            [
+              "09:00",
+              "14:00"
+            ]
+          ]
+        },
+        "closures": [
+          {
+            "from": "2026-12-25",
+            "to": "2026-12-26",
+            "note": "Christmas"
+          },
+          {
+            "from": "2027-01-01",
+            "note": "New Year's Day"
+          }
+        ],
+        "offerings": [
+          {
+            "name": "Flat white",
+            "price": 3.2,
+            "tags": [
+              "coffee"
+            ]
+          },
+          {
+            "name": "Oat milk latte",
+            "price": 3.6,
+            "description": "Any coffee with oat, soy or almond milk at no extra cost.",
+            "tags": [
+              "coffee",
+              "vegan"
+            ]
+          },
+          {
+            "name": "Pot of tea",
+            "price": 2.8,
+            "description": "English breakfast, Earl Grey, mint or chai.",
+            "tags": [
+              "tea",
+              "vegan"
+            ]
+          },
+          {
+            "name": "Soup of the day",
+            "price": 6.5,
+            "description": "Comes with sourdough. Always vegan; ask about gluten-free bread.",
+            "tags": [
+              "lunch",
+              "vegan"
+            ]
+          },
+          {
+            "name": "Cheese and pickle toastie",
+            "price": 7,
+            "tags": [
+              "lunch",
+              "vegetarian"
+            ]
+          },
+          {
+            "name": "Falafel wrap",
+            "price": 7.5,
+            "description": "Hummus, pickled red cabbage and chilli sauce.",
+            "tags": [
+              "lunch",
+              "vegan"
+            ]
+          },
+          {
+            "name": "Cinnamon bun",
+            "price": 3.4,
+            "description": "Baked here every morning until they run out.",
+            "tags": [
+              "bakes",
+              "vegetarian"
+            ]
+          },
+          {
+            "name": "Banana bread",
+            "price": 3,
+            "description": "Vegan and made with spelt flour.",
+            "tags": [
+              "bakes",
+              "vegan"
+            ]
+          },
+          {
+            "name": "Whole cake to order",
+            "price": 32,
+            "priceFrom": true,
+            "description": "Order at least two days ahead. Serves 12.",
+            "tags": [
+              "bakes",
+              "order-ahead"
+            ]
+          }
+        ],
+        "faqs": [
+          {
+            "q": "Do you have Wi-Fi and plugs?",
+            "a": "Yes, free Wi-Fi and plugs at the corner bench. On weekends we ask laptop users to share tables when it's busy."
+          },
+          {
+            "q": "Are dogs allowed?",
+            "a": "Dogs are very welcome inside. We keep water bowls and dog biscuits by the door."
+          },
+          {
+            "q": "Is there step-free access?",
+            "a": "Yes. The front door is step-free and we have an accessible toilet."
+          },
+          {
+            "q": "Do you have gluten-free options?",
+            "a": "We can do gluten-free bread with the soup, and the banana bread is often gluten-free on Fridays. Our kitchen uses flour, so we can't promise no traces."
+          },
+          {
+            "q": "Can I book for a group?",
+            "a": "Yes, for up to 8 people. Book below and we'll reply to confirm. Walk-ins are always welcome too."
+          },
+          {
+            "q": "Do you take cards?",
+            "a": "Card and contactless only. We don't take cash."
+          }
+        ],
+        "contact": {
+          "phone": "+44 20 7946 0123",
+          "email": "hello@cornercafe.example"
+        },
+        "booking": {
+          "via": "email",
+          "options": [
+            "Table",
+            "Whole cake"
+          ],
+          "maxPeople": 8,
+          "note": "We reply to every booking request within a day to confirm."
+        },
+        "theme": {
+          "primary": "#8a4b2a"
+        }
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8193/",
+      "network": "http://127.0.0.1:8193/corner_keys",
+      "ask_tool": "corner_keys",
+      "business": {
+        "version": 1,
+        "id": "corner-keys",
+        "name": "Corner Keys",
+        "kind": "repair",
+        "tagline": "Keys cut, shoes mended and watch batteries while you wait",
+        "about": "Dev has cut keys and mended shoes on Station Road for twenty years. Most jobs are done while you wait; bigger repairs take a day or two.\n\nMillbrook is a made-up neighbourhood: this shop is a demo of Shop Kit.",
+        "address": "3 Station Road, Millbrook",
+        "area": "Millbrook",
+        "timezone": "Europe/London",
+        "currency": "GBP",
+        "locale": "en-GB",
+        "hours": {
+          "mon": [
+            [
+              "08:30",
+              "12:30"
+            ],
+            [
+              "13:30",
+              "17:30"
+            ]
+          ],
+          "tue": [
+            [
+              "08:30",
+              "12:30"
+            ],
+            [
+              "13:30",
+              "17:30"
+            ]
+          ],
+          "wed": [
+            [
+              "08:30",
+              "12:30"
+            ],
+            [
+              "13:30",
+              "17:30"
+            ]
+          ],
+          "thu": [
+            [
+              "08:30",
+              "12:30"
+            ],
+            [
+              "13:30",
+              "17:30"
+            ]
+          ],
+          "fri": [
+            [
+              "08:30",
+              "12:30"
+            ],
+            [
+              "13:30",
+              "17:30"
+            ]
+          ],
+          "sat": [
+            [
+              "09:00",
+              "13:00"
+            ]
+          ],
+          "sun": []
+        },
+        "closures": [
+          {
+            "from": "2026-12-24",
+            "to": "2026-12-28",
+            "note": "Christmas break"
+          }
+        ],
+        "offerings": [
+          {
+            "name": "House key cut",
+            "price": 6,
+            "description": "Most door keys, cut while you wait.",
+            "tags": [
+              "keys",
+              "while-you-wait"
+            ]
+          },
+          {
+            "name": "Security key cut",
+            "price": 18,
+            "priceFrom": true,
+            "description": "Dimple and high-security keys. Some need the card that came with the lock.",
+            "tags": [
+              "keys"
+            ]
+          },
+          {
+            "name": "Car key copy",
+            "price": 45,
+            "priceFrom": true,
+            "description": "Remote and transponder keys for most cars. Bring the car's papers and your ID.",
+            "tags": [
+              "keys",
+              "car-keys"
+            ]
+          },
+          {
+            "name": "Lock change",
+            "price": 75,
+            "priceFrom": true,
+            "description": "We fit a new lock at your door. Book ahead.",
+            "tags": [
+              "locks",
+              "home-visit"
+            ]
+          },
+          {
+            "name": "Heels re-soled",
+            "price": 14,
+            "description": "Ready the same day if you drop them in before noon.",
+            "tags": [
+              "shoe-repair"
+            ]
+          },
+          {
+            "name": "Full re-sole",
+            "price": 38,
+            "priceFrom": true,
+            "description": "Leather or rubber soles. Takes two days.",
+            "tags": [
+              "shoe-repair"
+            ]
+          },
+          {
+            "name": "Watch battery",
+            "price": 8,
+            "description": "Fitted and sealed while you wait.",
+            "tags": [
+              "watches",
+              "while-you-wait"
+            ]
+          },
+          {
+            "name": "Engraving",
+            "price": 12,
+            "priceFrom": true,
+            "description": "Pet tags, trophies and small gifts.",
+            "tags": [
+              "engraving"
+            ]
+          }
+        ],
+        "faqs": [
+          {
+            "q": "Can you copy a key from a photo?",
+            "a": "No. We need the key itself, and for security keys the card that came with the lock."
+          },
+          {
+            "q": "How long does key cutting take?",
+            "a": "About five minutes for most door keys. Car keys can take up to an hour."
+          },
+          {
+            "q": "Do you come out if I'm locked out?",
+            "a": "We don't do emergency call-outs. We can change a lock at a booked time on weekdays."
+          },
+          {
+            "q": "Do I need to book?",
+            "a": "Not for keys, batteries or heels: just come in. Book for a lock change or a car key."
+          },
+          {
+            "q": "Do you take cash?",
+            "a": "Yes, cash and cards."
+          }
+        ],
+        "contact": {
+          "phone": "+44 20 7946 0456",
+          "whatsapp": "+44 7700 900456"
+        },
+        "booking": {
+          "via": "whatsapp",
+          "options": [
+            "Lock change",
+            "Car key"
+          ],
+          "maxPeople": 1,
+          "note": "Send us a WhatsApp and Dev will reply with a time that works."
+        },
+        "theme": {
+          "primary": "#2d5b8a"
+        }
+      }
+    },
+    {
+      "url": "http://127.0.0.1:8194/",
+      "network": "http://127.0.0.1:8194/late_pharmacy",
+      "ask_tool": "late_pharmacy",
+      "business": {
+        "version": 1,
+        "id": "late-pharmacy",
+        "name": "Millbrook Late Pharmacy",
+        "kind": "health",
+        "tagline": "Open until midnight every day, and until 2am at weekends",
+        "about": "An independent pharmacy on the High Street with a pharmacist on duty whenever we're open. We dispense prescriptions, give vaccinations and offer free health checks.\n\nThe website and its assistant can tell you our hours and services, but they can't give medical advice. For that, ask the pharmacist or call 111. In an emergency, call 999.\n\nMillbrook is a made-up neighbourhood: this pharmacy is a demo of Shop Kit.",
+        "address": "88 High Street, Millbrook",
+        "area": "Millbrook",
+        "timezone": "Europe/London",
+        "currency": "GBP",
+        "locale": "en-GB",
+        "hours": {
+          "mon": [
+            [
+              "08:00",
+              "24:00"
+            ]
+          ],
+          "tue": [
+            [
+              "08:00",
+              "24:00"
+            ]
+          ],
+          "wed": [
+            [
+              "08:00",
+              "24:00"
+            ]
+          ],
+          "thu": [
+            [
+              "08:00",
+              "24:00"
+            ]
+          ],
+          "fri": [
+            [
+              "08:00",
+              "24:00"
+            ]
+          ],
+          "sat": [
+            [
+              "00:00",
+              "02:00"
+            ],
+            [
+              "09:00",
+              "24:00"
+            ]
+          ],
+          "sun": [
+            [
+              "00:00",
+              "02:00"
+            ],
+            [
+              "10:00",
+              "24:00"
+            ]
+          ]
+        },
+        "closures": [
+          {
+            "from": "2026-12-25",
+            "note": "Christmas Day"
+          }
+        ],
+        "offerings": [
+          {
+            "name": "NHS prescriptions",
+            "description": "Bring your paper prescription, or ask your GP to send it to us. Most are ready within 20 minutes.",
+            "tags": [
+              "prescriptions"
+            ]
+          },
+          {
+            "name": "Repeat prescription collection",
+            "price": 0,
+            "description": "We collect repeat prescriptions from Millbrook Surgery for you.",
+            "tags": [
+              "prescriptions"
+            ]
+          },
+          {
+            "name": "Flu vaccination",
+            "price": 16,
+            "description": "Free on the NHS if you're eligible. Walk in or book a time.",
+            "tags": [
+              "vaccinations"
+            ]
+          },
+          {
+            "name": "Travel vaccinations",
+            "price": 40,
+            "priceFrom": true,
+            "description": "Book at least four weeks before you travel.",
+            "tags": [
+              "vaccinations",
+              "travel"
+            ]
+          },
+          {
+            "name": "Blood pressure check",
+            "price": 0,
+            "description": "Free, in our private consultation room.",
+            "tags": [
+              "health-check"
+            ]
+          },
+          {
+            "name": "Emergency contraception",
+            "price": 0,
+            "description": "Free and confidential. Ask at the counter for a private chat with the pharmacist.",
+            "tags": [
+              "sexual-health"
+            ]
+          },
+          {
+            "name": "Paracetamol, 16 tablets",
+            "price": 0.6,
+            "tags": [
+              "medicines",
+              "open-late"
+            ]
+          },
+          {
+            "name": "Hay fever tablets",
+            "price": 3.5,
+            "priceFrom": true,
+            "tags": [
+              "medicines",
+              "open-late"
+            ]
+          },
+          {
+            "name": "Baby formula and nappies",
+            "description": "The main brands, until midnight.",
+            "tags": [
+              "baby",
+              "open-late"
+            ]
+          }
+        ],
+        "faqs": [
+          {
+            "q": "Is a pharmacist always there?",
+            "a": "Yes. A pharmacist is on duty for every hour we're open, including late at night."
+          },
+          {
+            "q": "Can the website assistant give me medical advice?",
+            "a": "No. It can tell you our hours and services. For advice, speak to the pharmacist or call 111. In an emergency, call 999."
+          },
+          {
+            "q": "Do I have to pay for prescriptions?",
+            "a": "In England most adults pay the NHS prescription charge. Children, over-60s and some others get them free. Ask us if you're not sure."
+          },
+          {
+            "q": "Can I get my flu jab without booking?",
+            "a": "Yes, walk in any time we're open. If you'd rather not wait, phone us to book a time."
+          },
+          {
+            "q": "Is there step-free access?",
+            "a": "Yes, the entrance is step-free and the consultation room is on the ground floor."
+          }
+        ],
+        "contact": {
+          "phone": "+44 20 7946 0789",
+          "email": "pharmacy@millbrooklate.example"
+        },
+        "booking": {
+          "via": "phone",
+          "options": [
+            "Flu vaccination",
+            "Travel vaccinations",
+            "Blood pressure check"
+          ],
+          "maxPeople": 4,
+          "note": "Phone us to book a vaccination or health check. Walk-ins are welcome too."
+        },
+        "theme": {
+          "primary": "#1f6e64"
+        }
+      }
+    }
+  ],
+  "not_listed": [
+    {
+      "site": "broken-shop",
+      "url": "http://127.0.0.1:8199/",
+      "name": "Bob's Bikes",
+      "problems": [
+        {
+          "problem": "business.json needs fixing",
+          "reasons": [
+            "The kind of shop must be one of: cafe, restaurant, shop, repair, health, beauty, services, other.",
+            "The area or neighbourhood is missing.",
+            "The time zone must be a place name such as Europe/London or Asia/Kolkata.",
+            "\"monday\" is not a day. Use mon, tue, wed, thu, fri, sat or sun.",
+            "Item 1's price must be a number of 0 or more.",
+            "Add a currency, such as GBP, because some items have prices.",
+            "Add at least one way to reach the shop: email, phone or WhatsApp."
+          ]
+        },
+        {
+          "problem": "Its assistant can't be called",
+          "reasons": [
+            "The manifest at http://127.0.0.1:8199/agent-manifest.json sends no Access-Control-Allow-Origin header, so a browser on another site cannot read it and the call fails with \"Failed to fetch\".",
+            "The network file at http://127.0.0.1:8199/bobs_bikes.network.json sends no Access-Control-Allow-Origin header, so a browser on another site cannot read it and the call fails with \"Failed to fetch\".",
+            "The network file fails the runtime's validation, so a caller refuses to run it: Agent 'bike_assistant' references missing tool 'repair_desk'.",
+            "The manifest has actions but no actions.bridge. A caller then waits 10 seconds, asks its visitor to open a popup, and the network never runs."
+          ]
+        }
+      ]
+    }
+  ]
+}

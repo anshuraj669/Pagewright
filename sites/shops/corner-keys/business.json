@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "id": "corner-keys",
+  "name": "Corner Keys",
+  "kind": "repair",
+  "tagline": "Keys cut, shoes mended and watch batteries while you wait",
+  "about": "Dev has cut keys and mended shoes on Station Road for twenty years. Most jobs are done while you wait; bigger repairs take a day or two.\n\nMillbrook is a made-up neighbourhood: this shop is a demo of Shop Kit.",
+  "address": "3 Station Road, Millbrook",
+  "area": "Millbrook",
+  "timezone": "Europe/London",
+  "currency": "GBP",
+  "locale": "en-GB",
+  "hours": {
+    "mon": [["08:30", "12:30"], ["13:30", "17:30"]],
+    "tue": [["08:30", "12:30"], ["13:30", "17:30"]],
+    "wed": [["08:30", "12:30"], ["13:30", "17:30"]],
+    "thu": [["08:30", "12:30"], ["13:30", "17:30"]],
+    "fri": [["08:30", "12:30"], ["13:30", "17:30"]],
+    "sat": [["09:00", "13:00"]],
+    "sun": []
+  },
+  "closures": [
+    { "from": "2026-12-24", "to": "2026-12-28", "note": "Christmas break" }
+  ],
+  "offerings": [
+    { "name": "House key cut", "price": 6, "description": "Most door keys, cut while you wait.", "tags": ["keys", "while-you-wait"] },
+    { "name": "Security key cut", "price": 18, "priceFrom": true, "description": "Dimple and high-security keys. Some need the card that came with the lock.", "tags": ["keys"] },
+    { "name": "Car key copy", "price": 45, "priceFrom": true, "description": "Remote and transponder keys for most cars. Bring the car's papers and your ID.", "tags": ["keys", "car-keys"] },
+    { "name": "Lock change", "price": 75, "priceFrom": true, "description": "We fit a new lock at your door. Book ahead.", "tags": ["locks", "home-visit"] },
+    { "name": "Heels re-soled", "price": 14, "description": "Ready the same day if you drop them in before noon.", "tags": ["shoe-repair"] },
+    { "name": "Full re-sole", "price": 38, "priceFrom": true, "description": "Leather or rubber soles. Takes two days.", "tags": ["shoe-repair"] },
+    { "name": "Watch battery", "price": 8, "description": "Fitted and sealed while you wait.", "tags": ["watches", "while-you-wait"] },
+    { "name": "Engraving", "price": 12, "priceFrom": true, "description": "Pet tags, trophies and small gifts.", "tags": ["engraving"] }
+  ],
+  "faqs": [
+    { "q": "Can you copy a key from a photo?", "a": "No. We need the key itself, and for security keys the card that came with the lock." },
+    { "q": "How long does key cutting take?", "a": "About five minutes for most door keys. Car keys can take up to an hour." },
+    { "q": "Do you come out if I'm locked out?", "a": "We don't do emergency call-outs. We can change a lock at a booked time on weekdays." },
+    { "q": "Do I need to book?", "a": "Not for keys, batteries or heels: just come in. Book for a lock change or a car key." },
+    { "q": "Do you take cash?", "a": "Yes, cash and cards." }
+  ],
+  "contact": {
+    "phone": "+44 20 7946 0456",
+    "whatsapp": "+44 7700 900456"
+  },
+  "booking": {
+    "via": "whatsapp",
+    "options": ["Lock change", "Car key"],
+    "maxPeople": 1,
+    "note": "Send us a WhatsApp and Dev will reply with a time that works."
+  },
+  "theme": { "primary": "#2d5b8a" }
+}

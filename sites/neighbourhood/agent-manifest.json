@@ -1,0 +1,95 @@
+{
+  "brand": "Millbrook neighbourhood helper",
+  "networks": [
+    {
+      "name": "millbrook_helper",
+      "front_man": "neighbourhood_helper",
+      "hocon": "./millbrook_helper.network.json",
+      "description": "The Millbrook neighbourhood helper: finds which local shops are open and what they offer, from each shop's own website, and asks the shops' own assistants when you agree.",
+      "tags": [
+        "agentified-website",
+        "webmcp",
+        "shop-kit",
+        "neighbourhood"
+      ],
+      "sample_queries": [
+        "What's open in Millbrook right now?",
+        "Where can I get a vegan lunch?",
+        "Is there a pharmacy open late tonight?",
+        "Who can copy a car key on Saturday morning?",
+        "Can you book a table for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8190",
+    "http://127.0.0.1:8193",
+    "http://127.0.0.1:8194"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the shops listed in shops-index.json, after the resident agrees to each one."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "millbrook_helper",
+    "front_man": "neighbourhood_helper",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#33507a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "millbrook_helper",
+        "front_man": "neighbourhood_helper",
+        "aliases": [
+          "millbrook_helper",
+          "neighbourhood_helper"
+        ],
+        "url": "millbrook_helper"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "find_shops",
+      "get_shop_details",
+      "show_on_page"
+    ]
+  },
+  "neighbourhood": {
+    "kit": "shop-kit/0.1",
+    "name": "Millbrook",
+    "timezone": "Europe/London",
+    "shops": "./shops-index.json"
+  },
+  "webmcp": {
+    "adapter": "webmcp-agentify/0.1",
+    "note": "Every action above is a WebMCP tool this page registers on document.modelContext; browser agents can call the same tools natively."
+  }
+}

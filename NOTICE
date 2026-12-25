@@ -1,0 +1,10 @@
+Pagewright
+Copyright 2026 Anshu Raj
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software from the agentic-web project
+(https://github.com/cognizant-ai-labs/agentic-web), vendored in
+vendor/agentify-website/ and licensed under the Apache License, Version 2.0
+(see vendor/agentify-website/REPO-LICENSE and
+vendor/agentify-website/runtime/LICENSE.txt).

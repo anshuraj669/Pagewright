@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "millbrook_helper",
+      "front_man": "neighbourhood_helper",
+      "aliases": [
+        "millbrook_helper",
+        "neighbourhood_helper"
+      ],
+      "url": "millbrook_helper"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}
