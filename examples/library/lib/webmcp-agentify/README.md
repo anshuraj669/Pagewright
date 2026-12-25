@@ -52,7 +52,7 @@ Chrome's native `document.modelContext` and with the included polyfill.
 | `webmcp-agentify.js` | `agentify(options)` → `registerActions`; `convertTools`, `effectFor`, `normalizeResult` |
 | `schema.js` | `toActionSchema(schema)` → `{schema, notes, errors}` |
 | `codegen.js` | `manifestFor`, `actionsBlock`, `hoconFor`, `linksFor`, `checkManifest`: the files a new site needs, and a drift check |
-| `studio/` | **Pagewright Studio**: a page that inspects a site's WebMCP tools, shows each conversion, checks the published manifest, generates the files and lets you try a tool live |
+| `studio/` | **Agentify Studio**: a page that inspects a site's WebMCP tools, shows each conversion, checks the published manifest, generates the files and lets you try a tool live |
 
 ## Options
 

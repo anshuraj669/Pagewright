@@ -1,4 +1,4 @@
-// Pagewright Studio: inspects the WebMCP tools of the site's page (loaded in a frame on the
+// Agentify Studio: inspects the WebMCP tools of the site's page (loaded in a frame on the
 // same origin) and shows the open agentic web actions webmcp-agentify makes from them.
 import { convertTools, normalizeResult, toolsReady } from "../webmcp-agentify.js";
 import { checkManifest, hoconFor, manifestFor, networkNameFor } from "../codegen.js";

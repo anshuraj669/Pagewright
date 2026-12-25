@@ -1,5 +1,5 @@
 {
-  "_comment": "Where each site is served. 'local' matches the npm serve scripts; replace 'public' with your real Cloudflare Pages (or other HTTPS) addresses before 'npm run build -- --target public'.",
+  "_comment": "Where each site is served. 'local' matches the npm serve scripts. Before 'npm run build:public', replace the 'public' addresses with your real Cloudflare Pages (or other HTTPS) ones: the neighbourhood helper's partner tools, allowed_peers and CSP are built from them. renters-guide and library are the Wrenford examples in examples/.",
   "local": {
     "renters-guide": "http://127.0.0.1:8180",
     "library": "http://localhost:8181",
@@ -10,8 +10,8 @@
     "neighbourhood": "http://localhost:8200"
   },
   "public": {
-    "renters-guide": "https://pagewright-guide.pages.dev",
-    "library": "https://pagewright-library.pages.dev",
+    "renters-guide": "https://wrenford-example-guide.pages.dev",
+    "library": "https://wrenford-example-library.pages.dev",
     "corner-cafe": "https://millbrook-corner-cafe.pages.dev",
     "corner-keys": "https://millbrook-corner-keys.pages.dev",
     "late-pharmacy": "https://millbrook-late-pharmacy.pages.dev",

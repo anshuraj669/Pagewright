@@ -1,4 +1,5 @@
-// Builds both sites for a target ("local" by default, or "public"):
+// Builds the two Wrenford example sites in examples/ (the project's first demo of
+// webmcp-agentify) for a target ("local" by default, or "public"):
 //   1. copies the webmcp-agentify library and the vendored browser runtime into each site;
 //   2. fills each site's templates (*.tmpl, *.tmpl.json) with the partner addresses from
 //      sites.config.json and writes js/site-config.js;
@@ -47,7 +48,7 @@ function fill(text, subs) {
 }
 
 async function syncSite(site) {
-  const dir = path.join(ROOT, "sites", site);
+  const dir = path.join(ROOT, "examples", site);
   await rm(path.join(dir, "runtime"), { recursive: true, force: true });
   await cp(path.join(ROOT, "vendor/agentify-website/runtime"), path.join(dir, "runtime"), { recursive: true });
   await rm(path.join(dir, "lib/webmcp-agentify"), { recursive: true, force: true });
@@ -60,7 +61,7 @@ async function syncSite(site) {
 }
 
 async function fillTemplates(site) {
-  const dir = path.join(ROOT, "sites", site);
+  const dir = path.join(ROOT, "examples", site);
   const subs = substitutions(site);
   for (const file of await readdir(dir)) {
     const match = file.match(/^(.*)\.tmpl(\.json)?$/);
@@ -75,7 +76,7 @@ async function fillTemplates(site) {
 }
 
 async function writeHeaders(site) {
-  const dir = path.join(ROOT, "sites", site);
+  const dir = path.join(ROOT, "examples", site);
   const network = SITES[site].network;
   const partnerOrigins = SITES[site].partners.map((p) => origins[p]).join(" ");
   const cors = ["/agent-manifest.json", `/${network}.network.json`, "/links.json", "/agent-mcp.json", "/.well-known/nsdeploy.json", "/.well-known/nsdeploy-agent.json"];
@@ -103,7 +104,7 @@ async function writeHeaders(site) {
 }
 
 function buildNetwork(site) {
-  const dir = path.join("sites", site);
+  const dir = path.join("examples", site);
   const network = SITES[site].network;
   const cmd = ["vendor/agentify-website/scripts/build_network.mjs", `${dir}/${network}.hocon`, "--manifest", `${dir}/agent-manifest.json`];
   if (checkOnly) cmd.push("--check");

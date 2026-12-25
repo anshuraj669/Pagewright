@@ -1,7 +1,7 @@
-// End-to-end check of both sites in a real browser, with the scripted model as the
-// visitor's BYOK provider. Start the two sites and tools/e2e/scripted-llm.mjs first:
-//   npm run serve:guide & npm run serve:library & node tools/e2e/scripted-llm.mjs &
-//   CHROME_PATH=/usr/bin/google-chrome npm run e2e
+// End-to-end check of the two Wrenford example sites (examples/) in a real browser, with
+// the scripted model as the visitor's BYOK provider. Start both and the scripted model first:
+//   npm run serve:example-guide & npm run serve:example-library & node tools/e2e/scripted-llm.mjs &
+//   CHROME_PATH=/usr/bin/google-chrome npm run e2e:example
 // Proves: the agent rearranges the page through WebMCP tools; the library's call to the
 // guide waits for consent; the guide runs with only its bridge's reads; the visitor's
 // key never reaches the guide's origin.

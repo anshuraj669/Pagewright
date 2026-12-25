@@ -102,7 +102,7 @@ function fromMcpResult(value) {
 
 /**
  * Convert WebMCP tool descriptors into site action definitions, without registering.
- * The Pagewright Studio page shows this report; agentify() registers its actions.
+ * The Agentify Studio page shows this report; agentify() registers its actions.
  *
  * :param tools: Descriptors from document.modelContext.getTools().
  * :param options: See agentify().

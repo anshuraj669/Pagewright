@@ -2,7 +2,7 @@
 // tools: the manifest's "actions" block, a full agent-manifest.json, links.json and a
 // starter HOCON network. Also checks a published manifest against the page's tools, so
 // a site notices when a tool was added, renamed or removed.
-// Pure functions: they run in the browser (Pagewright Studio) and in Node (tests, CI).
+// Pure functions: they run in the browser (Agentify Studio) and in Node (tests, CI).
 
 const NETWORK_NAME = /^[a-z][a-z0-9_]{0,63}$/;
 
