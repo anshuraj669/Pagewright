@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="market">
+<html lang="en" data-theme="market" data-hero="left" data-offers="cards" data-font="classic" data-corners="round">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,11 +33,20 @@
   <header id="top" class="hero">
     <div class="hero-art" aria-hidden="true"><span class="art a1"></span><span class="art a2"></span><span class="art a3"></span></div>
     <div class="wrap hero-inner">
-      <p id="shop-kind" class="kind"></p>
-      <h1 id="shop-name">Loading…</h1>
-      <p id="shop-tagline" class="tagline"></p>
-      <p id="open-status" class="status" role="status" data-status="closed"></p>
-      <div id="hero-actions" class="hero-actions"></div>
+      <div class="hero-text">
+        <p id="shop-kind" class="kind"></p>
+        <h1 id="shop-name">Loading…</h1>
+        <p id="shop-tagline" class="tagline"></p>
+        <p id="open-status" class="status" role="status" data-status="closed"></p>
+        <div id="hero-actions" class="hero-actions"></div>
+      </div>
+      <aside class="hero-card" aria-label="Today at a glance">
+        <p class="hero-card-label">Today</p>
+        <p id="card-today" class="hero-card-today"></p>
+        <p class="hero-card-label">Find us</p>
+        <p id="card-address"></p>
+        <p id="card-phone-wrap"><span class="hero-card-label">Call</span><br><a id="card-phone" href="#"></a></p>
+      </aside>
     </div>
     <div class="awning" aria-hidden="true"></div>
   </header>

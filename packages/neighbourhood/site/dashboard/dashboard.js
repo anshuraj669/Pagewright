@@ -2,13 +2,15 @@
 // and checks as everywhere else, pick a design, watch the website preview, and publish.
 // Talks to /api/ (packages/shop-kit/server/api.js); the draft is saved to the account as
 // the owner types.
-import { THEMES } from "../kit/business.js";
-import { celebrate, checkAll, startForm } from "../js/form.js";
+import { KINDS, THEMES } from "../kit/business.js";
+import { celebrate, checkAll, chooseTemplate, startForm } from "../js/form.js";
 import { el } from "../js/details.js";
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
-const MOCK_NAME = { market: "Café", boutique: "Atelier", clinic: "Pharmacy", workshop: "REPAIRS" };
+const MOCK_NAME = { market: "Café", bistro: "Bistro", boutique: "Atelier", workshop: "REPAIRS", clinic: "Pharmacy", salon: "Salon", studio: "Studio", classic: "Shop" };
+/** The decoration in each template's little picture. */
+const MOCK_ART = { market: "mock-awning", clinic: "mock-cross", workshop: "mock-tape", bistro: "mock-ornament", salon: "mock-blob", studio: "mock-square", classic: "mock-stripe" };
 
 /** Call the API; resolves to {ok, status, body}. */
 async function api(path, { method = "GET", body } = {}) {
@@ -151,26 +153,29 @@ async function unpublish() {
   }
 }
 
-/** The design picker: one card per theme, each a small picture of that design. */
+/** The template picker: one card per template, each a small picture of it. */
 function buildThemeCards() {
-  const select = $("#style-select");
   const mount = $("#theme-cards");
-  const pick = (style) => {
-    select.value = style;
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-    for (const card of mount.children) card.setAttribute("aria-checked", String(card.dataset.style === style));
-  };
   mount.replaceChildren(...Object.entries(THEMES).map(([style, theme]) => el("button", {
-    type: "button", role: "radio", class: "theme-card", "data-style": style, "aria-checked": String(select.value === style),
-    onclick: () => pick(style),
+    type: "button", role: "radio", class: "theme-card", "data-style": style, "aria-checked": "false",
+    onclick: () => chooseTemplate(style),
   },
   el("span", { class: `mock mock-${style}`, "aria-hidden": "true" },
-    style === "market" ? el("span", { class: "mock-awning" }) : null,
-    style === "clinic" ? el("span", { class: "mock-cross" }) : null,
-    el("b", { text: MOCK_NAME[style] }), el("i"), el("i"), el("em"),
-    style === "workshop" ? el("span", { class: "mock-tape" }) : null),
+    MOCK_ART[style] ? el("span", { class: MOCK_ART[style] }) : null,
+    el("b", { text: MOCK_NAME[style] }), el("i"), el("i"), el("em")),
   el("strong", { text: theme.label }),
+  el("small", { class: "theme-kind", text: `Made for: ${KINDS[theme.kind]}` }),
   el("small", { text: theme.note }))));
+}
+
+/** Mark the chosen template, and the one made for the owner's kind of shop. */
+function syncThemeCards(business) {
+  const style = business.theme?.style;
+  const made = Object.entries(THEMES).find(([, t]) => t.kind === business.kind)?.[0];
+  for (const card of $$(".theme-card")) {
+    card.setAttribute("aria-checked", String(card.dataset.style === style));
+    card.toggleAttribute("data-recommended", card.dataset.style === made);
+  }
 }
 
 async function openEditor() {
@@ -186,6 +191,7 @@ async function openEditor() {
   $("#view-site").href = shop.link.replace(/^\//, "../");
   $("#site-link").href = shop.link.replace(/^\//, "../");
   showPublished(shop.published, shop.publishedAt);
+  buildThemeCards();
   startForm({
     draft: shop.draft,
     id: shop.id,
@@ -196,9 +202,9 @@ async function openEditor() {
     },
     onChange: ({ business }) => {
       $("#site-name").textContent = business.name || shop.name || shop.id;
+      syncThemeCards(business);
     },
   });
-  buildThemeCards();
   // A new account's first draft is saved by startForm(), which reloads the preview.
   if (shop.draft) reloadPreview();
 }

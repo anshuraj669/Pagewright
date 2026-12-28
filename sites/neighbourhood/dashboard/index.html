@@ -28,9 +28,10 @@
     <section class="auth-pitch">
       <p class="eyebrow">For shop owners</p>
       <h1>Your shop's own website, live in minutes</h1>
-      <p class="lede">Pick a design, fill in what customers ask about, and publish. Your website gets its own address, its own AI assistant that answers from your words, and a place in the neighbourhood directory.</p>
+      <p class="lede">Pick a template made for your kind of shop, make it your own, fill in what customers ask about, and publish. Your website gets its own address, its own AI assistant that answers from your words, and a place in the neighbourhood directory.</p>
       <ul class="perks">
-        <li><span aria-hidden="true">✓</span> Four designs to choose from</li>
+        <li><span aria-hidden="true">✓</span> A template made for your kind of shop, or any of eight</li>
+        <li><span aria-hidden="true">✓</span> Your colours, fonts, layout and sections</li>
         <li><span aria-hidden="true">✓</span> Live the moment you publish</li>
         <li><span aria-hidden="true">✓</span> Change it any time</li>
       </ul>
@@ -93,12 +94,25 @@
       <form id="form" class="form" novalidate>
         <fieldset class="step" id="step-design">
           <legend><span class="num">★</span> <span class="step-icon" aria-hidden="true">🎨</span> Design</legend>
-          <p class="hint">Pick how your website looks. You can change it any time; the preview updates as you choose.</p>
-          <div id="theme-cards" class="theme-cards" role="radiogroup" aria-label="Website design"></div>
-          <select data-path="style" id="style-select" class="visually-hidden" tabindex="-1" aria-hidden="true">
-            <option value="market">Market</option><option value="boutique">Boutique</option><option value="clinic">Clinic</option><option value="workshop">Workshop</option>
-          </select>
-          <label class="field colour-field">Your colour <span class="hint">Used for buttons, headings and highlights.</span><input data-path="color" type="color"></label>
+          <p class="hint">Start from a template: every kind of shop has its own, with its own layout, fonts and colours. Then make it yours below. The preview updates as you choose.</p>
+          <div id="theme-cards" class="theme-cards" role="radiogroup" aria-label="Website template"></div>
+          <select data-path="style" id="style-select" class="visually-hidden" tabindex="-1" aria-hidden="true"></select>
+          <div class="customise">
+            <h3 class="customise-title">Make it yours</h3>
+            <p class="hint">Change any part of your template. Picking another template starts again from that template's own design.</p>
+            <div class="grid two">
+              <label class="field colour-field">Main colour <span class="hint">Buttons, headings and highlights.</span><input data-path="color" type="color"></label>
+              <label class="field colour-field">Second colour <span class="hint">Small touches and decorations.</span><input data-path="accent" type="color"></label>
+              <label class="field">Fonts <select data-path="font" id="font-select"></select></label>
+              <label class="field">Top of the page <select data-path="hero" id="hero-select"></select></label>
+              <label class="field">Show what you offer as <select data-path="offers" id="offers-select"></select></label>
+              <label class="field">Corners <select data-path="corners" id="corners-select"></select></label>
+            </div>
+            <h4 class="customise-sub">Sections</h4>
+            <p class="hint">Move sections up or down the page, or hide the ones you don't need.</p>
+            <ol id="section-rows" class="section-rows" data-field="theme.sections"></ol>
+            <button type="button" id="reset-design" class="quiet small">Reset to the template's own design</button>
+          </div>
         </fieldset>
 
         <fieldset class="step" id="step-basics">

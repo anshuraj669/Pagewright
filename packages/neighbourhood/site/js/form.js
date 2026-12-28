@@ -2,8 +2,8 @@
 // the same checkBusiness() the server uses, and the dashboard saves the draft to the
 // owner's account and shows the website preview (dashboard.js). The draft can also be
 // downloaded as business.json, or a business.json opened to edit.
-import { DAYS, DAY_NAMES, KINDS, LIMITS, checkBusiness } from "../kit/business.js";
-import { blank, businessToDraft, draftToBusiness, emptyDraft, formField, slugFor } from "../kit/draft.js";
+import { CORNERS, DAYS, DAY_NAMES, FONTS, HERO_LAYOUTS, HIDEABLE, KINDS, LIMITS, OFFER_LAYOUTS, SECTIONS, TEMPLATE_FOR_KIND, THEMES, checkBusiness } from "../kit/business.js";
+import { blank, businessToDraft, draftToBusiness, emptyDraft, formField, slugFor, templateDesign } from "../kit/draft.js";
 import { el } from "./details.js";
 const ENV = {
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/London",
@@ -55,6 +55,11 @@ function bind(input) {
       if (id) id.value = draft.id;
     }
     if (path === "id") draft.idEdited = input.value.trim() !== "";
+    // Until the owner picks a template, the template follows the kind of shop.
+    if (path === "kind" && !draft.styleEdited && TEMPLATE_FOR_KIND[draft.kind] && TEMPLATE_FOR_KIND[draft.kind] !== draft.style) {
+      Object.assign(draft, templateDesign(TEMPLATE_FOR_KIND[draft.kind]));
+      refreshDesign();
+    }
     changed();
   };
   input.addEventListener(input.type === "checkbox" || input.tagName === "SELECT" ? "change" : "input", update);
@@ -127,7 +132,62 @@ function renderFaqs() {
   qa("#faq-rows [data-path]").forEach(bind);
 }
 
+// --- design ----------------------------------------------------------------------
+
+/** The sections in their order, each with buttons to move it and, if allowed, to hide it. */
+function renderSections() {
+  const mount = q("#section-rows");
+  if (!mount) return;
+  const order = draft.sections;
+  const move = (i, by) => {
+    const [item] = order.splice(i, 1);
+    order.splice(i + by, 0, item);
+    renderSections();
+    changed();
+    const same = q(`[data-move="${item}:${by}"]`, mount);
+    (same && !same.disabled ? same : q(`[data-move="${item}:${-by}"]`, mount))?.focus();
+  };
+  mount.replaceChildren(...order.map((id, i) => {
+    const hidden = draft.hide.includes(id);
+    return el("li", { class: `section-row${hidden ? " is-hidden" : ""}`, "data-section": id },
+      el("span", { class: "section-grip", "aria-hidden": "true", text: String(i + 1) }),
+      el("span", { class: "section-name", text: SECTIONS[id] }),
+      HIDEABLE.includes(id)
+        ? el("label", { class: "check" }, el("input", {
+          type: "checkbox", checked: !hidden, "aria-label": `Show ${SECTIONS[id]}`,
+          onchange: (event) => {
+            draft.hide = event.target.checked ? draft.hide.filter((h) => h !== id) : [...draft.hide, id];
+            renderSections();
+            changed();
+          },
+        }), " Show")
+        : el("span", { class: "hint", text: "Always shown" }),
+      el("button", { type: "button", class: "quiet small", "data-move": `${id}:-1`, "aria-label": `Move ${SECTIONS[id]} up`, disabled: i === 0, text: "↑", onclick: () => move(i, -1) }),
+      el("button", { type: "button", class: "quiet small", "data-move": `${id}:1`, "aria-label": `Move ${SECTIONS[id]} down`, disabled: i === order.length - 1, text: "↓", onclick: () => move(i, 1) }),
+    );
+  }));
+}
+
+/** Show the draft's design in the design step's inputs, after picking a template. */
+function refreshDesign() {
+  for (const input of qa("#step-design [data-path]")) input.value = getAt(input.dataset.path) ?? "";
+  renderSections();
+}
+
+/**
+ * Start again from a template's own design.
+ *
+ * :param style: A key of THEMES.
+ */
+export function chooseTemplate(style) {
+  if (!draft || !THEMES[style]) return;
+  Object.assign(draft, templateDesign(style), { styleEdited: true });
+  refreshDesign();
+  changed();
+}
+
 function renderRows() {
+  renderSections();
   renderHours();
   renderClosures();
   renderOfferings();
@@ -316,8 +376,18 @@ export function startForm(options = {}) {
   started = true;
   hooks = options;
   now = options.now ?? now;
-  draft = options.draft && options.draft.hours && options.draft.contact ? { ...freshDraft(), ...options.draft } : freshDraft();
+  const saved = options.draft && options.draft.hours && options.draft.contact ? options.draft : null;
+  draft = saved ? { ...freshDraft(), ...saved } : freshDraft();
+  if (saved && !Array.isArray(saved.sections)) Object.assign(draft, { ...templateDesign(saved.style), color: saved.color || templateDesign(saved.style).color, styleEdited: true });
   q('[data-path="kind"]').append(...Object.entries(KINDS).map(([value, label]) => el("option", { value, text: label })));
+  const addOptions = (selector, choices) => q(selector)?.append(...Object.entries(choices).map(([value, label]) => el("option", { value, text: typeof label === "string" ? label : label.label })));
+  addOptions("#style-select", THEMES);
+  addOptions("#font-select", FONTS);
+  addOptions("#hero-select", HERO_LAYOUTS);
+  addOptions("#offers-select", OFFER_LAYOUTS);
+  addOptions("#corners-select", CORNERS);
+  q("#reset-design")?.addEventListener("click", () => chooseTemplate(draft.style));
+
   q("#zones").append(...(Intl.supportedValuesOf?.("timeZone") ?? [ENV.timezone]).map((z) => el("option", { value: z })));
   q("#load-example").addEventListener("click", loadExample);
   q("#start-over").addEventListener("click", () => {

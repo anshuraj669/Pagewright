@@ -475,3 +475,21 @@ button.small { font-size: 0.88rem; }
 .how h4 { margin: 0.6rem 0 0.25rem; }
 .how p { margin: 0; color: var(--muted); font-size: 0.93rem; }
 .how-num { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: #fff; font-weight: 800; background: linear-gradient(135deg, var(--brand), var(--brand-2)); }
+
+/* The four newer templates' little pictures */
+.mock-bistro { color: #f5ede2; background: radial-gradient(10rem 6rem at 50% 0%, rgb(216 179 106 / 0.25), transparent 70%), #1b1313; font-family: Didot, "Bodoni 72", Georgia, serif; text-align: center; justify-items: center; }
+.mock-bistro b { font-style: italic; font-weight: 400; font-size: 1.3rem; }
+.mock-bistro em { border-radius: 2px; background: #9b2c3a; }
+.mock-ornament { position: absolute; left: 50%; top: 0.6rem; translate: -50% 0; color: #d8b36a; font-size: 0.8rem; }
+.mock-ornament::before { content: "— ✦ —"; }
+.mock-salon { color: #3a2430; background: radial-gradient(8rem 6rem at 20% 20%, rgb(246 184 203 / 0.7), transparent 70%), #fff7f7; font-family: ui-rounded, "Nunito", "Trebuchet MS", sans-serif; text-align: center; justify-items: center; }
+.mock-salon em { background: #c2527a; }
+.mock-blob { position: absolute; right: -0.8rem; bottom: -0.8rem; width: 3.6rem; height: 3.6rem; background: rgb(194 82 122 / 0.3); border-radius: 42% 58% 63% 37% / 44% 38% 62% 56%; animation: drift 7s ease-in-out infinite; }
+.mock-studio { color: #141a2e; background: radial-gradient(circle, rgb(51 70 211 / 0.25) 1px, transparent 1.4px) 0 0 / 12px 12px, #fff; }
+.mock-studio em { border-radius: 5px; background: #3346d3; }
+.mock-square { position: absolute; right: 0.9rem; top: 0.9rem; width: 2.2rem; height: 2.2rem; border: 2px solid #12b5a5; animation: turn 14s linear infinite; }
+.mock-classic { color: #fff; background: linear-gradient(135deg, #2f6b4f, #1f4a36); font-family: Georgia, serif; }
+.mock-classic em { border-radius: 6px; background: #fff; }
+.mock-stripe { position: absolute; inset: auto 0 0; height: 0.4rem; background: #e0a33b; }
+@keyframes turn { to { rotate: 360deg; } }
+.gallery-note { margin: -0.4rem 0 1rem; color: var(--muted); max-width: 46rem; }

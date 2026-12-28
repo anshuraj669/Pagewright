@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { checkBusiness } from "../js/business.js";
-import { blank, businessToDraft, draftToBusiness, emptyDraft, formField, guessCurrency, parsePrice, parseTags, slugFor } from "../js/draft.js";
+import { KINDS, SECTIONS, TEMPLATE_FOR_KIND, THEMES, checkBusiness, designOf } from "../js/business.js";
+import { blank, businessToDraft, draftToBusiness, emptyDraft, formField, guessCurrency, parsePrice, parseTags, slugFor, templateDesign } from "../js/draft.js";
 
 const cafe = JSON.parse(await readFile(new URL("../../../sites/neighbourhood/shops/corner-cafe/business.json", import.meta.url), "utf8"));
 
@@ -51,23 +51,46 @@ test("draft: blank rows are dropped, and messages point at the row the owner see
   assert.deepEqual(errors.sort(), ["faqs[2].a", "hours.mon[2]", "offerings[4].price"]);
 });
 
-test("draft: booking, colour and design are optional", () => {
+test("draft: booking is optional, and the template's own choices stay out of business.json", () => {
   const draft = businessToDraft(cafe);
   draft.booking.enabled = false;
-  draft.color = "not a colour";
   const { business } = draftToBusiness(draft);
   assert.equal(business.booking, undefined);
-  assert.deepEqual(business.theme, { style: "market" });
+  assert.deepEqual(business.theme, { primary: "#8a4b2a", style: "market" });
   assert.equal(checkBusiness(business).ok, true);
+  draft.color = "not a colour";
   draft.style = "";
   assert.equal(draftToBusiness(draft).business.theme, undefined);
 });
 
-test("draft: the website design round-trips, and an unknown one is refused", () => {
-  const draft = businessToDraft({ ...cafe, theme: { primary: "#123456", style: "workshop" } });
+test("draft: the template and every change to it round-trip, and unknown choices are refused", () => {
+  const theme = { primary: "#123456", style: "workshop", accent: "#00ff88", font: "mono", hero: "banner", offers: "tiles", corners: "round", sections: ["faqs", "about", "offerings", "hours", "booking", "assistant"], hide: ["about"] };
+  const draft = businessToDraft({ ...cafe, theme });
   assert.equal(draft.style, "workshop");
-  assert.deepEqual(draftToBusiness(draft).business.theme, { primary: "#123456", style: "workshop" });
-  const bad = checkBusiness({ ...cafe, theme: { style: "neon" } });
-  assert.ok(bad.errors.some((e) => e.field === "theme.style"));
-  assert.ok(checkBusiness({ ...cafe, theme: { primary: "red" } }).errors.some((e) => e.field === "theme.primary"));
+  assert.equal(draft.hero, "banner");
+  assert.deepEqual(draftToBusiness(draft).business.theme, theme);
+  assert.equal(checkBusiness({ ...cafe, theme }).ok, true);
+  const refused = (t) => checkBusiness({ ...cafe, theme: t }).errors.map((e) => e.field);
+  assert.deepEqual(refused({ style: "neon" }), ["theme.style"]);
+  assert.deepEqual(refused({ primary: "red" }), ["theme.primary"]);
+  assert.deepEqual(refused({ font: "comic", hero: "side", offers: "list", corners: "wavy", accent: "blue" }), ["theme.accent", "theme.font", "theme.hero", "theme.offers", "theme.corners"]);
+  assert.deepEqual(refused({ sections: ["about", "about"] }), ["theme.sections"]);
+  assert.deepEqual(refused({ hide: ["hours"] }), ["theme.hide"]);
+});
+
+test("templates: every kind of shop has its own, and designOf fills in its defaults", () => {
+  assert.deepEqual(Object.keys(TEMPLATE_FOR_KIND).sort(), Object.keys(KINDS).sort());
+  assert.equal(new Set(Object.values(TEMPLATE_FOR_KIND)).size, Object.keys(KINDS).length);
+  const layouts = new Set(Object.values(THEMES).map((t) => `${t.defaults.hero}/${t.defaults.offers}/${t.defaults.font}`));
+  assert.equal(layouts.size, Object.keys(THEMES).length, "no two templates share a layout and fonts");
+  for (const t of Object.values(THEMES)) assert.deepEqual([...t.defaults.sections].sort(), Object.keys(SECTIONS).sort());
+  const salon = designOf({ kind: "beauty" });
+  assert.equal(salon.style, "salon");
+  assert.equal(salon.hero, THEMES.salon.defaults.hero);
+  const mine = designOf({ kind: "beauty", theme: { style: "bistro", sections: ["faqs"], hide: ["faqs", "hours"] } });
+  assert.equal(mine.style, "bistro");
+  assert.equal(mine.sections[0], "faqs");
+  assert.equal(mine.sections.length, 6);
+  assert.deepEqual(mine.hide, ["faqs"]);
+  assert.deepEqual(templateDesign("studio").sections, THEMES.studio.defaults.sections);
 });

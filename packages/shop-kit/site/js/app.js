@@ -1,10 +1,10 @@
 // A shop's own website: loads its business.json, draws every section from it in the
-// owner's chosen theme and colour, wires the search and the booking form, and registers
+// owner's chosen template, with their layout, fonts, colours and order of sections, wires the search and the booking form, and registers
 // the page's WebMCP tools. Everything works without the assistant; the tools only do
 // what the page's own controls do. With ?preview the page shows the owner's draft.
 
 import { installWebMCP } from "../lib/webmcp-agentify/webmcp-polyfill.js";
-import { DEFAULT_THEME, KINDS, THEMES, checkBusiness } from "../kit/business.js";
+import { KINDS, checkBusiness, designOf } from "../kit/business.js";
 import { bookingMessage, checkBooking } from "../kit/booking.js";
 import { localNow, openingStatus, rangesOn, upcomingClosures, weekHours } from "../kit/hours.js";
 import { allTags, searchOfferings } from "../kit/search.js";
@@ -106,10 +106,30 @@ function initials(name) {
   return name.split(/\s+/).filter((w) => /^[\p{L}\p{N}]/u.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "•";
 }
 
+/** Apply the owner's template and every choice they made in it. */
 function renderTheme(business) {
-  const style = Object.hasOwn(THEMES, business.theme?.style ?? "") ? business.theme.style : DEFAULT_THEME;
-  document.documentElement.dataset.theme = style;
-  if (/^#[0-9a-f]{6}$/i.test(business.theme?.primary ?? "")) document.documentElement.style.setProperty("--brand", business.theme.primary);
+  const design = designOf(business);
+  const root = document.documentElement;
+  Object.assign(root.dataset, { theme: design.style, hero: design.hero, offers: design.offers, font: design.font, corners: design.corners });
+  root.style.setProperty("--brand", design.primary);
+  root.style.setProperty("--accent", design.accent);
+  // The sections in the owner's order, hidden ones left out, every other one shaded.
+  const main = q("#main");
+  for (const id of design.sections) {
+    const section = q(`#${id}`);
+    if (section) main.append(section);
+  }
+  for (const id of design.hide) {
+    q(`#${id}`)?.setAttribute("data-owner-hidden", "");
+    q(`#nav-${id === "offerings" ? "offer" : id === "faqs" ? "faq" : id}`)?.setAttribute("data-owner-hidden", "");
+  }
+  return design;
+}
+
+/** Shade every other visible section, after the owner's order and what is empty. */
+function shadeSections() {
+  const visible = [...q("#main").children].filter((s) => !s.hidden && !s.hasAttribute("data-owner-hidden"));
+  visible.forEach((s, i) => s.classList.toggle("alt", i % 2 === 1));
 }
 
 function renderHeader(business) {
@@ -142,6 +162,7 @@ function renderStatus(business) {
   const local = localNow(business.timezone);
   const closed = rangesOn(business, local.date).closure;
   q("#fact-today").textContent = closed ? "Closed today" : weekHours(business).find((d) => d.day === local.day)?.text ?? "";
+  q("#card-today").textContent = `${q("#fact-today").textContent} · ${status.text}`;
 }
 
 function renderAbout(business) {
@@ -163,6 +184,7 @@ function renderOfferings(business) {
     const result = searchOfferings(business, { query: search.value, tag });
     list.replaceChildren(...result.items.map((item, i) => {
       const card = el("li", { class: "offer" },
+        el("span", { class: "offer-art", "aria-hidden": "true", text: initials(item.name) }),
         el("div", { class: "offer-top" }, el("h3", { class: "offer-name", text: item.name }), item.price ? el("span", { class: "offer-price", text: item.price }) : ""),
         item.description ? el("p", { class: "muted", text: item.description }) : "",
         item.tags.length ? el("p", { class: "tags" }, ...item.tags.map((t) => el("span", { class: "tag", text: t.replace(/-/g, " ") }))) : "");
@@ -216,6 +238,10 @@ function renderContact(business) {
   );
   q("#fact-phone").textContent = c.phone ?? "";
   q("#fact-phone-wrap").hidden = !c.phone;
+  q("#card-address").textContent = business.address;
+  q("#card-phone").textContent = c.phone ?? "";
+  if (c.phone) q("#card-phone").href = tel(c.phone);
+  q("#card-phone-wrap").hidden = !c.phone;
 }
 
 function renderErrors(errors) {
@@ -278,6 +304,7 @@ if (!App) {
   }
   q("#booking").hidden = !business.booking;
   if (!business.booking) q("#assistant-booking")?.remove();
+  shadeSections();
   revealOnScroll();
 
   const context = installWebMCP();

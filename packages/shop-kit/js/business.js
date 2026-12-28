@@ -25,14 +25,112 @@ export const KIND_NOUNS = {
   other: "local business",
 };
 
-/** The designs a shop's own website can use; business.theme.style picks one. */
+/**
+ * The website templates. Each kind of shop has its own, with its own layout, type, colours
+ * and order of sections; an owner can pick any of them and then change every part of it.
+ * business.theme.style picks one; the other theme fields override its defaults.
+ */
 export const THEMES = {
-  market: { label: "Market", note: "Warm and friendly, with a striped awning. Good for cafés, bakeries and food." },
-  boutique: { label: "Boutique", note: "Calm and elegant, with big type and lots of space. Good for shops and salons." },
-  clinic: { label: "Clinic", note: "Clean, clear and reassuring. Good for pharmacies, health and services." },
-  workshop: { label: "Workshop", note: "Bold and hands-on, with strong colour. Good for repairs and trades." },
+  market: {
+    label: "Market", kind: "cafe", note: "Warm and friendly, with a striped awning and menu cards.",
+    defaults: { primary: "#8a4b2a", accent: "#ffc857", font: "classic", hero: "left", offers: "cards", corners: "round", sections: ["about", "offerings", "hours", "booking", "faqs", "assistant"] },
+  },
+  bistro: {
+    label: "Bistro", kind: "restaurant", note: "Candle-lit and dark, a centred welcome and a printed-menu look.",
+    defaults: { primary: "#9b2c3a", accent: "#d8b36a", font: "elegant", hero: "center", offers: "menu", corners: "square", sections: ["about", "offerings", "booking", "hours", "faqs", "assistant"] },
+  },
+  boutique: {
+    label: "Boutique", kind: "shop", note: "Calm and editorial, with big type and a product gallery.",
+    defaults: { primary: "#141414", accent: "#b08d57", font: "elegant", hero: "left", offers: "tiles", corners: "square", sections: ["offerings", "about", "hours", "faqs", "booking", "assistant"] },
+  },
+  workshop: {
+    label: "Workshop", kind: "repair", note: "Bold and dark, with hazard tape and a clear price list.",
+    defaults: { primary: "#2d5b8a", accent: "#fbbf24", font: "bold", hero: "left", offers: "table", corners: "soft", sections: ["offerings", "hours", "booking", "faqs", "about", "assistant"] },
+  },
+  clinic: {
+    label: "Clinic", kind: "health", note: "Clean and reassuring, with today's hours up front.",
+    defaults: { primary: "#1f6e64", accent: "#7fd3c4", font: "modern", hero: "split", offers: "cards", corners: "round", sections: ["hours", "offerings", "faqs", "booking", "about", "assistant"] },
+  },
+  salon: {
+    label: "Salon", kind: "beauty", note: "Soft and pretty, with flowing shapes and a treatment gallery.",
+    defaults: { primary: "#c2527a", accent: "#f6b8cb", font: "friendly", hero: "center", offers: "tiles", corners: "round", sections: ["offerings", "booking", "about", "hours", "faqs", "assistant"] },
+  },
+  studio: {
+    label: "Studio", kind: "services", note: "Sharp and professional, with numbered services and a details card.",
+    defaults: { primary: "#3346d3", accent: "#12b5a5", font: "modern", hero: "split", offers: "menu", corners: "soft", sections: ["offerings", "about", "booking", "faqs", "hours", "assistant"] },
+  },
+  classic: {
+    label: "Classic", kind: "other", note: "Simple and timeless, with a bold colour banner.",
+    defaults: { primary: "#2f6b4f", accent: "#e0a33b", font: "classic", hero: "banner", offers: "cards", corners: "soft", sections: ["about", "offerings", "hours", "booking", "faqs", "assistant"] },
+  },
 };
 export const DEFAULT_THEME = "market";
+
+/** The template made for each kind of shop. */
+export const TEMPLATE_FOR_KIND = Object.fromEntries(Object.entries(THEMES).map(([style, t]) => [t.kind, style]));
+
+/** The choices an owner has for each part of a template. */
+export const FONTS = {
+  classic: "Classic serif",
+  elegant: "Elegant display",
+  modern: "Modern sans",
+  friendly: "Friendly rounded",
+  bold: "Bold and loud",
+  mono: "Typewriter",
+};
+export const HERO_LAYOUTS = {
+  left: "Text on the left",
+  center: "Centred",
+  split: "Text and a details card",
+  banner: "Colour banner",
+};
+export const OFFER_LAYOUTS = {
+  cards: "Cards",
+  menu: "Menu list",
+  table: "Price table",
+  tiles: "Picture tiles",
+};
+export const CORNERS = { round: "Round", soft: "Soft", square: "Square" };
+/** The sections of a shop's website, in the order an owner can rearrange. */
+export const SECTIONS = {
+  about: "About us",
+  offerings: "What you offer",
+  hours: "Hours and visit",
+  booking: "Booking",
+  faqs: "Questions",
+  assistant: "Assistant",
+};
+/** Sections an owner can hide; the others carry the facts every visitor needs. */
+export const HIDEABLE = ["about", "offerings", "faqs"];
+
+/**
+ * The template a business uses and every design choice, with the template's defaults
+ * filled in for anything the owner left out.
+ *
+ * :param business: A business.json object (theme optional).
+ * :return: {style, primary, accent, font, hero, offers, corners, sections, hide}
+ */
+export function designOf(business) {
+  const theme = business?.theme ?? {};
+  const style = Object.hasOwn(THEMES, theme.style ?? "") ? theme.style : TEMPLATE_FOR_KIND[business?.kind] ?? DEFAULT_THEME;
+  const d = THEMES[style].defaults;
+  const hex = (v, fallback) => (/^#[0-9a-f]{6}$/i.test(v ?? "") ? v.toLowerCase() : fallback);
+  const pick = (v, options, fallback) => (Object.hasOwn(options, v ?? "") ? v : fallback);
+  const order = Array.isArray(theme.sections) ? theme.sections.filter((s) => Object.hasOwn(SECTIONS, s)) : [];
+  const sections = [...new Set([...order, ...d.sections])];
+  const hide = Array.isArray(theme.hide) ? [...new Set(theme.hide.filter((s) => HIDEABLE.includes(s)))] : [];
+  return {
+    style,
+    primary: hex(theme.primary, d.primary),
+    accent: hex(theme.accent, d.accent),
+    font: pick(theme.font, FONTS, d.font),
+    hero: pick(theme.hero, HERO_LAYOUTS, d.hero),
+    offers: pick(theme.offers, OFFER_LAYOUTS, d.offers),
+    corners: pick(theme.corners, CORNERS, d.corners),
+    sections,
+    hide,
+  };
+}
 
 export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 export const DAY_NAMES = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
@@ -190,6 +288,23 @@ export function checkBusiness(data) {
     else {
       if (theme.primary !== undefined && !/^#[0-9a-f]{6}$/i.test(theme.primary)) errors.push({ field: "theme.primary", message: "The colour must be a hex colour such as #2f6b4f." });
       if (theme.style !== undefined && !Object.hasOwn(THEMES, theme.style)) errors.push({ field: "theme.style", message: `The website design must be one of: ${Object.keys(THEMES).join(", ")}.` });
+      if (theme.accent !== undefined && !/^#[0-9a-f]{6}$/i.test(theme.accent)) errors.push({ field: "theme.accent", message: "The second colour must be a hex colour such as #ffc857." });
+      const choice = (key, options, what) => {
+        if (theme[key] !== undefined && !Object.hasOwn(options, theme[key])) errors.push({ field: `theme.${key}`, message: `${what} must be one of: ${Object.keys(options).join(", ")}.` });
+      };
+      choice("font", FONTS, "The fonts");
+      choice("hero", HERO_LAYOUTS, "The top of the page");
+      choice("offers", OFFER_LAYOUTS, "The layout of what you offer");
+      choice("corners", CORNERS, "The corners");
+      const list = (key, allowed, what) => {
+        const value = theme[key];
+        if (value === undefined) return;
+        if (!Array.isArray(value) || value.some((s) => !allowed.includes(s)) || new Set(value).size !== value.length) {
+          errors.push({ field: `theme.${key}`, message: `${what} must be a list of different sections from: ${allowed.join(", ")}.` });
+        }
+      };
+      list("sections", Object.keys(SECTIONS), "The order of sections");
+      list("hide", HIDEABLE, "Hidden sections");
     }
   }
 

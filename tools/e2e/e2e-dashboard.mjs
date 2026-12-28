@@ -54,7 +54,7 @@ page.on("console", (m) => { if (m.type() === "error" && !/status of 40[01]/.test
 // ---------- 1. the neighbourhood page leads owners to the dashboard
 await page.goto(`${SITE}#add`);
 await page.waitForSelector("#add-view:not([hidden])");
-expect(await page.isVisible(".theme-gallery"), "\"Create your website\" shows the four designs");
+expect(await page.isVisible(".theme-gallery"), "\"Create your website\" shows the templates");
 await page.click("#create-site");
 await page.waitForSelector("#auth-view:not([hidden])");
 expect(true, "and leads to the dashboard's sign-up");
@@ -75,9 +75,19 @@ expect((await page.textContent("#site-state")).startsWith("Draft"), "it starts a
 expect((await page.inputValue('[data-path="name"]')) === SHOP, "the editor already has the shop's name");
 
 // ---------- 3. design and details, with the live preview
+await page.selectOption('[data-path="kind"]', "beauty");
+expect((await page.getAttribute('.theme-card[data-style="salon"]', "aria-checked")) === "true", "choosing the kind of shop picks the template made for it (Salon for beauty)");
+expect(await page.$('.theme-card[data-style="salon"][data-recommended]') !== null, "and marks it as made for the shop");
 await page.click('.theme-card[data-style="boutique"]');
-expect((await page.getAttribute('.theme-card[data-style="boutique"]', "aria-checked")) === "true", "the owner picks the Boutique design");
+expect((await page.getAttribute('.theme-card[data-style="boutique"]', "aria-checked")) === "true", "the owner picks the Boutique template instead");
 await page.selectOption('[data-path="kind"]', "cafe");
+expect((await page.getAttribute('.theme-card[data-style="boutique"]', "aria-checked")) === "true", "and changing the kind later keeps the owner's choice");
+expect((await page.inputValue('[data-path="offers"]')) === "tiles", "the customise panel shows the template's own layout");
+await page.selectOption('[data-path="hero"]', "banner");
+await page.selectOption('[data-path="offers"]', "menu");
+await page.selectOption('[data-path="font"]', "friendly");
+await page.click('[data-move="booking:-1"]');
+expect((await page.getAttribute('.section-rows li:nth-child(4)', "data-section")) === "booking", "the owner moves Booking up a place");
 await page.fill('[data-path="tagline"]', "Bread from 7am");
 await page.fill('[data-path="about"]', "Sourdough and cakes, baked on Station Road every morning.");
 await page.fill('[data-path="address"]', "1 Station Road, Millbrook");
@@ -102,7 +112,10 @@ const frame = page.frameLocator("#site-frame");
 await frame.locator("html.ready").waitFor({ timeout: 15000 });
 await page.waitForTimeout(800);
 expect((await frame.locator("#shop-name").textContent()) === SHOP, "the preview shows the website with the owner's details");
-expect((await frame.locator("html").getAttribute("data-theme")) === "boutique", "in the chosen design");
+expect((await frame.locator("html").getAttribute("data-theme")) === "boutique", "in the chosen template");
+expect((await frame.locator("html").getAttribute("data-hero")) === "banner" && (await frame.locator("html").getAttribute("data-offers")) === "menu" && (await frame.locator("html").getAttribute("data-font")) === "friendly", "with the owner's changes to it");
+const order = await frame.locator("#main > section").evaluateAll((s) => s.map((x) => x.id));
+expect(order.indexOf("booking") < order.indexOf("faqs"), `and the sections in the owner's order: ${order.join(", ")}`);
 expect(await frame.locator("#preview-banner").isVisible(), "marked as a preview");
 await page.screenshot({ path: `${OUT}/dashboard-editor.png` });
 

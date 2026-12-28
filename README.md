@@ -1,7 +1,7 @@
 # Shop Kit
 
-**Like WordPress, but for the shops on your street: an owner creates an account, picks a
-design, fills in what customers ask about and presses Publish. Their shop gets its own
+**Like WordPress, but for the shops on your street: an owner creates an account, picks the
+template made for their kind of shop and makes it their own, fills in what customers ask about and presses Publish. Their shop gets its own
 website, live at once, with its own AI assistant that answers from the owner's words, and
 a place in the neighbourhood's directory.**
 
@@ -35,9 +35,16 @@ pharmacy open late tonight?*
 
 - **Create your website.** In the dashboard an owner signs up with the shop's name, an
   email and a password, then:
-  - **picks a design**: Market (warm, striped awning: cafés and food), Boutique (calm,
-    elegant: shops and salons), Clinic (clean, reassuring: health and services) or
-    Workshop (bold and dark: repairs and trades), and their own colour;
+  - **picks a template**. Each kind of shop has its own, with its own layout, fonts, colours
+    and order of sections: Market (cafés), Bistro (restaurants), Boutique (shops), Workshop
+    (repairs), Clinic (health), Salon (hair and beauty), Studio (services) and Classic
+    (anything else). Choosing the kind of shop picks its template until the owner picks
+    another; any template works for any shop;
+  - **makes it their own**: two colours, the fonts, the top of the page (text on the left,
+    centred, text with a details card, or a colour banner), how offerings are shown (cards,
+    a menu list, a price table or picture tiles), the corners, and the order of the
+    sections, hiding the ones they don't need. Only choices that differ from the template
+    are saved in `business.json` (`theme`), and `checkBusiness()` checks every one;
   - **fills in the shop**: about, opening hours with breaks, late nights and closures, what
     it offers with prices and tags, answers to common questions, contact, and bookings;
   - **watches the preview**, the real website with the draft's details, in a desktop or
@@ -61,14 +68,14 @@ pharmacy open late tonight?*
 
 ## What's in the demo
 
-| Shop | Design | What it shows |
+| Shop | Template | What it shows |
 | --- | --- | --- |
 | **Corner Café** (`/s/corner-cafe/`) | Market | vegan options, cake orders, booking by email |
 | **Corner Keys** (`/s/corner-keys/`) | Workshop | a lunch break, a Christmas break, while-you-wait jobs, booking by WhatsApp |
 | **Millbrook Late Pharmacy** (`/s/late-pharmacy/`) | Clinic | open until midnight, until 2am at weekends; booking by phone; its assistant never gives medical advice |
 | **Bob's Bikes** | | 7 mistakes in its `business.json`, so the directory shows it as "waiting to join", with every reason |
 
-Create an account in the dashboard to make a fourth, in the Boutique design or any other.
+Create an account in the dashboard to make a fourth, in any of the eight templates.
 
 ## The open agentic websites
 
@@ -132,7 +139,7 @@ browser ──► /                 the directory (static) ─── GET /api/sh
 - **Shop Kit** (`packages/shop-kit/`): the `business.json` format and `checkBusiness()`,
   opening hours (`hours.js`), search (`search.js`), serverless booking messages
   (`booking.js`), a shop's read tools (`shared-tools.js`), the editor's data model
-  (`draft.js`), the shop website template with its four designs (`site/`), and the server
+  (`draft.js`), the shop website template with its eight templates and design options (`site/`), and the server
   (`server/`).
 - **webmcp-agentify** (`packages/webmcp-agentify/`): write a page's abilities once, as
   standard [WebMCP](https://github.com/webmachinelearning/webmcp) tools
@@ -242,7 +249,7 @@ says exactly what is wrong. Their websites are served at `/s/<web name>/` like a
 ```
 functions/                  Cloudflare Pages Functions: api/ and s/ (one line each)
 packages/shop-kit/          js/: business.json, hours, search, booking, tools, the draft model
-                            site/: the shop website template and its four designs
+                            site/: the shop website template and its eight templates
                             server/: accounts, the API, shop websites, agent files; tests
 packages/neighbourhood/     site/: the directory, the dashboard (dashboard/), the editor
                             (js/form.js); its agent files; make-neighbourhood.mjs; tests

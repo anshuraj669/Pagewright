@@ -5,7 +5,7 @@
 // owner can leave spare rows. rowOf maps each business.json row back to its form row,
 // so checkBusiness()'s messages point at the field the owner actually sees.
 
-import { DAYS } from "./business.js";
+import { DAYS, THEMES, designOf } from "./business.js";
 
 /** A form row with nothing typed in it. */
 export const blank = {
@@ -21,11 +21,22 @@ export const blank = {
  * :param env: {timezone, locale} of the owner's browser.
  * :return: The draft.
  */
+/**
+ * A template's full design as draft fields, to start from when the owner picks it.
+ *
+ * :param style: A key of THEMES.
+ * :return: {style, color, accent, font, hero, offers, corners, sections, hide}
+ */
+export function templateDesign(style) {
+  const d = THEMES[style]?.defaults ?? THEMES.market.defaults;
+  return { style: THEMES[style] ? style : "market", color: d.primary, accent: d.accent, font: d.font, hero: d.hero, offers: d.offers, corners: d.corners, sections: [...d.sections], hide: [] };
+}
+
 export function emptyDraft({ timezone = "Europe/London", locale = "en-GB" } = {}) {
   const day = (open, close) => ({ closed: false, ranges: [{ open, close }] });
   return {
     name: "", id: "", idEdited: false, kind: "", tagline: "", about: "",
-    address: "", area: "", timezone, currency: guessCurrency(locale), locale, color: "#2f6b4f", style: "market",
+    address: "", area: "", timezone, currency: guessCurrency(locale), locale, ...templateDesign("market"), styleEdited: false,
     hours: {
       mon: day("09:00", "17:30"), tue: day("09:00", "17:30"), wed: day("09:00", "17:30"),
       thu: day("09:00", "17:30"), fri: day("09:00", "17:30"), sat: day("10:00", "16:00"),
@@ -179,11 +190,28 @@ export function draftToBusiness(draft) {
     if (trim(draft.booking.note)) booking.note = trim(draft.booking.note);
     business.booking = booking;
   }
-  const theme = {};
-  if (/^#[0-9a-f]{6}$/i.test(draft.color)) theme.primary = draft.color.toLowerCase();
-  if (draft.style) theme.style = draft.style;
-  if (Object.keys(theme).length) business.theme = theme;
+  business.theme = themeOf(draft);
+  if (!Object.keys(business.theme).length) delete business.theme;
   return { business, rowOf };
+}
+
+/**
+ * The theme of business.json for a draft: the template, the colour, and only the choices
+ * that differ from the template's own, so business.json stays short.
+ */
+function themeOf(draft) {
+  const theme = {};
+  const hex = (v) => /^#[0-9a-f]{6}$/i.test(v ?? "");
+  if (hex(draft.color)) theme.primary = draft.color.toLowerCase();
+  if (!draft.style) return theme;
+  theme.style = draft.style;
+  const d = THEMES[draft.style]?.defaults;
+  if (!d) return theme;
+  if (hex(draft.accent) && draft.accent.toLowerCase() !== d.accent) theme.accent = draft.accent.toLowerCase();
+  for (const key of ["font", "hero", "offers", "corners"]) if (draft[key] && draft[key] !== d[key]) theme[key] = draft[key];
+  if (Array.isArray(draft.sections) && draft.sections.length && draft.sections.join() !== d.sections.join()) theme.sections = [...draft.sections];
+  if (Array.isArray(draft.hide) && draft.hide.length) theme.hide = [...draft.hide];
+  return theme;
 }
 
 /**
@@ -201,7 +229,11 @@ export function businessToDraft(business, env = {}) {
     kind: b.kind ?? "", tagline: b.tagline ?? "", about: b.about ?? "",
     address: b.address ?? "", area: b.area ?? "", timezone: b.timezone ?? draft.timezone,
     currency: b.currency ?? draft.currency, locale: b.locale ?? draft.locale,
-    color: b.theme?.primary ?? draft.color, style: b.theme?.style ?? draft.style,
+  });
+  const design = designOf(b);
+  Object.assign(draft, {
+    style: design.style, styleEdited: Boolean(b.theme?.style), color: design.primary, accent: design.accent,
+    font: design.font, hero: design.hero, offers: design.offers, corners: design.corners, sections: design.sections, hide: design.hide,
   });
   for (const day of DAYS) {
     const ranges = b.hours?.[day] ?? [];
