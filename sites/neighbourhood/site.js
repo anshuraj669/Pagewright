@@ -1,14 +1,13 @@
-// Mounts the assistant beside the helper's shop list. Based on the agentify-website
-// skill's templates/site.js (Apache 2.0), as Shop Kit's shop pages are: boot and
-// consent-card handling are unchanged. The helper has no irreversible action of its own,
-// so every confirmation, such as a partner shop's, gets the runtime's own dialog.
+// Mounts the assistant beside the shop list. Based on the agentify-website skill's
+// templates/site.js (Apache 2.0): boot and consent-card handling are unchanged. The page
+// has no irreversible action of its own, so any confirmation gets the runtime's own dialog.
 import { App } from "./js/helper.js";
 
 export class AssistantMount {
   /** The first chat message once the resident has a key. */
   static get GREETING() {
     const name = App?.index?.name ?? "the neighbourhood";
-    return `Hi! Tell me what you need in ${name}, like "vegan lunch open now" or "a pharmacy open late", and I'll find the shops that fit. I can ask a shop's own assistant too, but only if you agree on a card first.`;
+    return `Hi! Tell me what you need in ${name}, like "vegan lunch open now" or "a pharmacy open late", and I'll find the shops that fit. I can open a shop's details and fill in its booking form, but you send any message yourself.`;
   }
 
   /**
@@ -36,7 +35,7 @@ export class AssistantMount {
       const needsKey = !booted.engine.mockLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey
-        ? "The assistant needs an AI provider key. Add it in AI model settings below. The filters above work without one."
+        ? "The assistant needs an AI provider key. Add it in AI model settings below. The page works without one."
         : "Assistant connected to this page.";
       if (!needsKey) {
         AssistantMount.greet();
@@ -44,7 +43,7 @@ export class AssistantMount {
       return booted.engine;
     } catch (error) {
       // The page must keep working without the assistant.
-      status.textContent = "The assistant could not load. You can still use the filters above.";
+      status.textContent = "The assistant could not load. You can still use the page directly.";
       console.error("Assistant startup failed", error);
       return null;
     }
@@ -59,10 +58,10 @@ export class AssistantMount {
   }
 
   /**
-   * Ask the resident, with the runtime's consent card, whether to contact a shop. Focus
+   * Ask the resident, with the runtime's consent card, before contacting another site. Focus
    * the card while it waits, then put focus back in the chat.
    *
-   * :param info: What the card shows: the shop's label and host and the request.
+   * :param info: What the card shows: the site's label and host and the request.
    * :return: The card's answer, unchanged: "allow", "always" or "decline".
    */
   static async consent(info) {

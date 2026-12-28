@@ -1,9 +1,9 @@
-// The neighbourhood helper's filters: plain code over shops-index.json, with no AI. The
-// same function answers the page now and the helper's assistant later (step 6), so a
-// resident and an agent always get the same shops for the same question.
+// The page's filters: plain code over shops-index.json, with no AI. The same function
+// answers the page and the assistant's tools, so a resident and an agent always get the
+// same shops for the same question.
 //
 // Opening times come from the Shop Kit's own hours.js, in the neighbourhood's time zone
-// (the index build refuses a shop in another zone).
+// (the build refuses a shop in another zone).
 
 import { KINDS, KIND_NOUNS } from "../kit/business.js";
 import { addDays, localNow, statusAt } from "../kit/hours.js";

@@ -8,5 +8,5 @@ This product includes software from the agentic-web project
 vendor/agentify-website/ and licensed under the Apache License, Version 2.0
 (see vendor/agentify-website/REPO-LICENSE and
 vendor/agentify-website/runtime/LICENSE.txt). The build copies its browser runtime
-into each site's runtime/ folder, and the assistant files (site.js, assistant.css)
-of the shop template and the neighbourhood helper are based on its templates.
+into each site's runtime/ folder, and the neighbourhood page's assistant files
+(site.js, assistant.css) are based on its templates.

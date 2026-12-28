@@ -1,4 +1,4 @@
-/* Assistant layout, from the agentify-website skill (Apache 2.0). Colours follow the shop's --brand. */
+/* Assistant layout, from the agentify-website skill (Apache 2.0). Colours follow the page's --brand. */
 .assistant { margin-top: 48px; }
 
 /* The runtime reads these variables for its chat, settings and agent panels.

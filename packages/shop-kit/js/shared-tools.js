@@ -1,6 +1,6 @@
-// The shop's read-only WebMCP tools. They only read business.json, so the page registers
-// them and, from step 2, the action bridge shares the very same tools with other sites,
-// such as the neighbourhood helper.
+// One shop's read-only tools: its details, opening times, offerings and the owner's
+// answers. They only read business.json. The neighbourhood page wraps them as its own
+// WebMCP tools, with a "shop" argument, and its action bridge shares them with other sites.
 
 import { KINDS, isRealDate, minutesOf } from "./business.js";
 import { dateText, openingStatus, rangesOn, statusAt, upcomingClosures, weekHours } from "./hours.js";
@@ -10,7 +10,7 @@ import { allTags, findAnswers, searchOfferings } from "./search.js";
  * The read-only WebMCP tools of one shop.
  *
  * :param business: A checked business.
- * :param pageUrl: The shop page's address, for links.
+ * :param pageUrl: The address that shows this shop, for links.
  * :param now: Gives the current moment (tests pass a fixed one).
  * :return: An array of WebMCP tool objects for registerTool().
  */

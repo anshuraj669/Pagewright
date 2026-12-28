@@ -1,19 +1,18 @@
-// Tests for the demo neighbourhood: the three shops in sites/shops/ and the broken shop in
-// sites/broken-shop/. The three shops must be ones an owner can make with the form, and
-// between them they cover what the helper relies on: every booking channel, a lunch
-// break, hours past midnight and holiday closures. The broken shop must fail for the
-// reasons its README lists, so the join check (step 6) has something real to refuse.
-// Run: node --test "packages/shop-kit/test/*.test.mjs"   (after npm run build:shops)
+// Tests for the demo neighbourhood's shops, in sites/neighbourhood/shops/. The three real
+// shops must be ones an owner can make with the "Add your shop" form, and between them
+// they cover what the page relies on: every booking channel, a lunch break, hours past
+// midnight and holiday closures. Bob's Bikes must fail for the reasons its README lists,
+// so the build has something real to refuse.
+// Run: node --test "packages/shop-kit/test/*.test.mjs"
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { AgentNetwork, validateNetwork } from "../../../vendor/agentify-website/runtime/kernel.js";
-import { checkBusiness, minutesOf as min } from "../template/js/business.js";
-import { statusAt, weekHours } from "../template/js/hours.js";
-import { hoconForShop } from "../src/agent-files.js";
-import { businessToDraft, draftToBusiness } from "../maker/draft.js";
+import { checkBusiness, minutesOf as min } from "../js/business.js";
+import { statusAt, weekHours } from "../js/hours.js";
+import { searchOfferings } from "../js/search.js";
+import { businessToDraft, draftToBusiness } from "../js/draft.js";
 
-const SITES = new URL("../../../sites/", import.meta.url);
+const SITES = new URL("../../../sites/neighbourhood/", import.meta.url);
 const read = async (file) => JSON.parse(await readFile(new URL(file, SITES), "utf8"));
 const SHOPS = ["corner-cafe", "corner-keys", "late-pharmacy"];
 const shops = Object.fromEntries(await Promise.all(SHOPS.map(async (id) => [id, await read(`shops/${id}/business.json`)])));
@@ -56,30 +55,15 @@ test("demo shops: a lunch break, hours past midnight and holiday closures", () =
   ], "late nights read as one stretch");
 });
 
-test("demo shops: only the pharmacy's assistant is told not to give medical advice", () => {
-  for (const [id, business] of Object.entries(shops)) {
-    assert.equal(/Never give medical advice/.test(hoconForShop(business)), business.kind === "health", id);
-  }
-});
-
 test("broken shop: business.json fails with a message for each mistake", async () => {
-  const check = checkBusiness(await read("broken-shop/business.json"));
+  const check = checkBusiness(await read("shops/bobs-bikes/business.json"));
   assert.equal(check.ok, false);
   assert.deepEqual(check.errors.map((e) => e.field).sort(), [
     "area", "contact", "currency", "hours.monday", "kind", "offerings[0].price", "timezone",
   ]);
 });
 
-test("broken shop: its agent files fail the checks a calling site runs", async () => {
-  const manifest = await read("broken-shop/agent-manifest.json");
-  assert.ok(manifest.actions && !manifest.actions.bridge, "actions with no bridge");
-  const config = await read("broken-shop/bobs_bikes.network.json");
-  const { errors } = validateNetwork(new AgentNetwork(config, "bobs_bikes"));
-  assert.deepEqual(errors, ["Agent 'bike_assistant' references missing tool 'repair_desk'."]);
-});
-
-test("search: short words match whole, so \"car\" finds car keys and not \"card\"", async () => {
-  const { searchOfferings } = await import("../template/js/search.js");
+test("search: short words match whole, so \"car\" finds car keys and not \"card\"", () => {
   assert.deepEqual(searchOfferings(shops["corner-keys"], { query: "car" }).items.map((i) => i.name), ["Car key copy"]);
   assert.deepEqual(searchOfferings(shops["corner-keys"], { query: "keys" }).count, 3, "plural finds singular");
   assert.ok(searchOfferings(shops["corner-cafe"], { query: "vega" }).count > 0, "a longer word can be cut short");

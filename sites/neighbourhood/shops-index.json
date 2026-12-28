@@ -1,14 +1,15 @@
 {
-  "version": 1,
+  "version": 2,
   "name": "Millbrook",
-  "about": "Find what's open in Millbrook and what each shop offers, from the shops' own websites. Millbrook is a made-up neighbourhood: this helper is a demo of Shop Kit.",
+  "about": "Find what's open in Millbrook, what each shop offers, and how to book, all on one page. Millbrook is a made-up neighbourhood: this site is a demo of Shop Kit.",
   "timezone": "Europe/London",
   "target": "local",
+  "page": "http://localhost:8200/",
   "shops": [
     {
-      "url": "http://127.0.0.1:8190/",
-      "network": "http://127.0.0.1:8190/corner_cafe",
-      "ask_tool": "corner_cafe",
+      "id": "corner-cafe",
+      "link": "http://localhost:8200/?shop=corner-cafe",
+      "data": "http://localhost:8200/shops/corner-cafe/business.json",
       "business": {
         "version": 1,
         "id": "corner-cafe",
@@ -202,9 +203,9 @@
       }
     },
     {
-      "url": "http://127.0.0.1:8193/",
-      "network": "http://127.0.0.1:8193/corner_keys",
-      "ask_tool": "corner_keys",
+      "id": "corner-keys",
+      "link": "http://localhost:8200/?shop=corner-keys",
+      "data": "http://localhost:8200/shops/corner-keys/business.json",
       "business": {
         "version": 1,
         "id": "corner-keys",
@@ -399,9 +400,9 @@
       }
     },
     {
-      "url": "http://127.0.0.1:8194/",
-      "network": "http://127.0.0.1:8194/late_pharmacy",
-      "ask_tool": "late_pharmacy",
+      "id": "late-pharmacy",
+      "link": "http://localhost:8200/?shop=late-pharmacy",
+      "data": "http://localhost:8200/shops/late-pharmacy/business.json",
       "business": {
         "version": 1,
         "id": "late-pharmacy",
@@ -592,8 +593,7 @@
   ],
   "not_listed": [
     {
-      "site": "broken-shop",
-      "url": "http://127.0.0.1:8199/",
+      "id": "bobs-bikes",
       "name": "Bob's Bikes",
       "problems": [
         {
@@ -606,15 +606,6 @@
             "Item 1's price must be a number of 0 or more.",
             "Add a currency, such as GBP, because some items have prices.",
             "Add at least one way to reach the shop: email, phone or WhatsApp."
-          ]
-        },
-        {
-          "problem": "Its assistant can't be called",
-          "reasons": [
-            "The manifest at http://127.0.0.1:8199/agent-manifest.json sends no Access-Control-Allow-Origin header, so a browser on another site cannot read it and the call fails with \"Failed to fetch\".",
-            "The network file at http://127.0.0.1:8199/bobs_bikes.network.json sends no Access-Control-Allow-Origin header, so a browser on another site cannot read it and the call fails with \"Failed to fetch\".",
-            "The network file fails the runtime's validation, so a caller refuses to run it: Agent 'bike_assistant' references missing tool 'repair_desk'.",
-            "The manifest has actions but no actions.bridge. A caller then waits 10 seconds, asks its visitor to open a popup, and the network never runs."
           ]
         }
       ]

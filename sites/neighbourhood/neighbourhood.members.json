@@ -1,12 +1,7 @@
 {
   "version": 1,
   "name": "Millbrook",
-  "about": "Find what's open in Millbrook and what each shop offers, from the shops' own websites. Millbrook is a made-up neighbourhood: this helper is a demo of Shop Kit.",
+  "about": "Find what's open in Millbrook, what each shop offers, and how to book, all on one page. Millbrook is a made-up neighbourhood: this site is a demo of Shop Kit.",
   "timezone": "Europe/London",
-  "members": [
-    { "site": "corner-cafe", "folder": "sites/shops/corner-cafe" },
-    { "site": "corner-keys", "folder": "sites/shops/corner-keys" },
-    { "site": "late-pharmacy", "folder": "sites/shops/late-pharmacy" },
-    { "site": "broken-shop", "folder": "sites/broken-shop" }
-  ]
+  "shops": ["corner-cafe", "corner-keys", "late-pharmacy", "bobs-bikes"]
 }

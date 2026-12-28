@@ -1,6 +1,6 @@
-// The shape of business.json: everything the owner typed, and the only source of facts
-// for the shop's page and assistant. checkBusiness() is shared by the page, the tests and
-// the form, so an owner sees the same messages everywhere.
+// The shape of business.json: everything a shop owner typed, and the only source of facts
+// about the shop on the neighbourhood page and for its assistant. checkBusiness() is shared
+// by the page, the form, the build and the tests, so an owner sees the same messages everywhere.
 
 export const KINDS = {
   cafe: "Café",

@@ -6,24 +6,25 @@ import test from "node:test";
 import { ActionRegistry } from "../../../vendor/agentify-website/runtime/actions.js";
 import { ModelContextPolyfill } from "../../webmcp-agentify/src/webmcp-polyfill.js";
 import { agentify } from "../../webmcp-agentify/src/webmcp-agentify.js";
-import { checkBusiness, priceText } from "../template/js/business.js";
-import { openingStatus, statusAt, upcomingClosures, weekHours } from "../template/js/hours.js";
-import { findAnswers, searchOfferings } from "../template/js/search.js";
-import { bookingMessage, checkBooking } from "../template/js/booking.js";
-import { sharedTools } from "../template/js/shared-tools.js";
-import { registerPageTools } from "../template/js/page-tools.js";
+import { checkBusiness, priceText } from "../js/business.js";
+import { openingStatus, statusAt, upcomingClosures, weekHours } from "../js/hours.js";
+import { findAnswers, searchOfferings } from "../js/search.js";
+import { bookingMessage, checkBooking } from "../js/booking.js";
+import { sharedTools } from "../js/shared-tools.js";
 
-const SHOPS = new URL("../../../sites/shops/", import.meta.url);
+const SHOPS = new URL("../../../sites/neighbourhood/shops/", import.meta.url);
+const MEMBERS = JSON.parse(await readFile(new URL("../neighbourhood.members.json", SHOPS), "utf8"));
 const cafe = JSON.parse(await readFile(new URL("corner-cafe/business.json", SHOPS), "utf8"));
 const at = (iso) => new Date(iso);
 const copy = (overrides) => ({ ...structuredClone(cafe), ...overrides });
 const fieldsOf = (result) => result.errors.map((e) => e.field);
 
-test("business.json: every demo shop is valid", async () => {
+test("business.json: every demo shop is valid, except the one broken on purpose", async () => {
   for (const entry of await readdir(SHOPS, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
+    assert.ok(MEMBERS.shops.includes(entry.name), `${entry.name} is in the member list`);
     const data = JSON.parse(await readFile(new URL(`${entry.name}/business.json`, SHOPS), "utf8"));
-    assert.deepEqual(checkBusiness(data), { ok: true }, entry.name);
+    assert.equal(checkBusiness(data).ok, entry.name !== "bobs-bikes", entry.name);
   }
 });
 
@@ -122,37 +123,32 @@ test("booking: checked against the opening hours, and nothing is sent", () => {
   assert.ok(whatsapp.link.startsWith("https://wa.me/447700900123?text=Hello%20Corner%20Caf%C3%A9"));
 });
 
-test("tools: five WebMCP tools; four reads and one write that only fills the form", async () => {
+test("tools: one shop's four reads, as WebMCP tools with read effects", async () => {
   const context = new ModelContextPolyfill();
-  const prepared = [];
-  const app = { booking: { prepare: (args) => { prepared.push(args); return { ok: true, sent: false }; } } };
-  const names = await registerPageTools(context, cafe, app, "http://127.0.0.1:8190/", () => at("2026-12-12T11:00:00Z"));
-  assert.deepEqual(names, ["get_shop_info", "check_opening", "search_offerings", "get_answers", "prepare_booking"]);
+  for (const tool of sharedTools(cafe, "http://localhost:8200/?shop=corner-cafe", () => at("2026-12-12T11:00:00Z"))) await context.registerTool(tool);
   const registry = new ActionRegistry();
-  const report = await agentify({ context })({ register: (d) => registry.register({ base: "http://127.0.0.1:8190", network: "corner_cafe" }, d) });
+  const report = await agentify({ context })({ register: (d) => registry.register({ base: "http://localhost:8200", network: "millbrook_helper" }, d) });
   assert.deepEqual(report.skipped, []);
   const effects = Object.fromEntries(report.actions.map((a) => [a.name, a.effect]));
-  assert.deepEqual(effects, { get_shop_info: "read", check_opening: "read", search_offerings: "read", get_answers: "read", prepare_booking: "write" });
+  assert.deepEqual(effects, { get_shop_info: "read", check_opening: "read", search_offerings: "read", get_answers: "read" });
 
   const info = await context.executeTool("get_shop_info", {});
   assert.equal(info.open_now, "Open until 16:00");
   assert.equal(info.local_time, "2026-12-12 11:00 (Europe/London)");
   assert.deepEqual(info.booking.what, ["Table", "Whole cake"]);
+  assert.equal(info.page, "http://localhost:8200/?shop=corner-cafe");
   assert.deepEqual((await context.executeTool("check_opening", { date: "2026-12-25" })).hours, "Closed: Christmas");
   assert.equal((await context.executeTool("check_opening", { date: "2026-12-13" })).hours, "09:00–14:00");
   assert.equal((await context.executeTool("check_opening", { date: "2026-12-13", time: "15:00" })).text, "Closed, opens tomorrow at 07:30");
   assert.equal((await context.executeTool("check_opening", { date: "13/12/2026" })).field, "date");
-  await context.executeTool("prepare_booking", { date: "2026-12-12", time: "13:00", name: "Ana" });
-  assert.deepEqual(prepared, [{ date: "2026-12-12", time: "13:00", name: "Ana" }]);
 });
 
-test("tools: a shop without bookings has no booking tool, and reads repeat exactly", async () => {
-  const context = new ModelContextPolyfill();
-  const names = await registerPageTools(context, copy({ booking: undefined }), {}, "http://127.0.0.1:8190/");
-  assert.equal(names.includes("prepare_booking"), false);
+test("tools: reads repeat exactly, and a shop without bookings says so", async () => {
   const shared = new ModelContextPolyfill();
-  for (const tool of sharedTools(cafe, "http://127.0.0.1:8190/", () => at("2026-12-12T11:00:00Z"))) await shared.registerTool(tool);
+  for (const tool of sharedTools(cafe, "http://localhost:8200/?shop=corner-cafe", () => at("2026-12-12T11:00:00Z"))) await shared.registerTool(tool);
   for (const [name, input] of Object.entries({ get_shop_info: {}, search_offerings: { query: "vegan" }, get_answers: { question: "dogs" }, check_opening: {} })) {
     assert.deepEqual(await shared.executeTool(name, input), await shared.executeTool(name, input));
   }
+  const info = sharedTools(copy({ booking: undefined }), "x").find((t) => t.name === "get_shop_info").execute();
+  assert.match(info.booking, /does not take bookings/);
 });

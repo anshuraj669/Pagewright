@@ -1,26 +1,16 @@
-// The neighbourhood helper's page: loads shops-index.json, shows the filters and quick
-// buttons, and lists the shops that fit, best first. Every result comes from findShops()
-// in filters.js, for the resident and for the assistant's tools alike. The filters live
-// in the address, so a search can be shared.
+// The neighbourhood page: one page for every shop. It loads shops-index.json, shows the
+// filters and quick buttons, lists the shops that fit (each with its details inside its
+// card), and switches to "Add your shop" (form.js). Every result comes from findShops()
+// in filters.js, for the resident and for the assistant's tools alike. The filters and
+// the open shop live in the address, so a search or a shop can be shared.
 import { installWebMCP } from "../lib/webmcp-agentify/webmcp-polyfill.js";
 import { KINDS } from "../kit/business.js";
-import { dateText, localNow } from "../kit/hours.js";
-import { filtersToQuery, findShops, parseFilters, pickableDays, QUICK, quickIsOn, toggleQuick } from "./filters.js";
+import { dateText, localNow, statusAt } from "../kit/hours.js";
+import { el, shopCard, thenText } from "./details.js";
+import { filtersToQuery, findShops, momentOf, parseFilters, pickableDays, QUICK, quickIsOn, toggleQuick } from "./filters.js";
 import { pageTools } from "./helper-tools.js";
 
 const $ = (selector) => document.querySelector(selector);
-
-/** Make an element; children may be strings or elements, and null is skipped. */
-function el(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k === "text") node.textContent = v;
-    else node.setAttribute(k, v === true ? "" : v);
-  }
-  node.append(...children.filter((c) => c !== null && c !== undefined));
-  return node;
-}
 
 /** A clock for tests and demos: ?now=2027-01-02T23:30:00Z fixes the moment. */
 function clock() {
@@ -29,27 +19,42 @@ function clock() {
   return () => (at && !Number.isNaN(at.getTime()) ? new Date(at) : new Date());
 }
 
-/** A status for a picked day and time, which is not "today" for the resident. */
-function thenText(text) {
-  return text.replace(/^Open/, "Open then").replace(/^Closed(?! today)/, "Closed then").replace(/\btoday\b/g, "that day").replace(/\btomorrow\b/g, "the next day");
-}
-
 class Helper {
   constructor(index) {
     this.index = index;
     this.now = clock();
     this.filters = parseFilters(location.search);
+    this.openId = new URLSearchParams(location.search).get("shop") || "";
+    this.cards = new Map();
   }
 
   start() {
-    document.title = `${this.index.name}: what's open nearby`;
+    document.title = `${this.index.name}: every local shop on one page`;
     $("#title").textContent = `Shops in ${this.index.name}`;
     $("#about").textContent = this.index.about ?? "";
     this.buildControls();
     this.renderNotListed();
     this.render();
-    // "Now" moves on: check the times again every minute.
-    setInterval(() => { if (!this.filters.day) this.render(); }, 60_000);
+    if (this.openId) this.cards.get(this.openId)?.node.scrollIntoView({ block: "start" });
+    // "Now" moves on: update the open or closed line every minute, keeping any open details.
+    setInterval(() => { if (!this.filters.day) this.refreshStatuses(); }, 60_000);
+    window.addEventListener("hashchange", () => this.showView());
+    this.showView();
+  }
+
+  /** Show "Find a shop" or "Add your shop", from the address's #find or #add. */
+  async showView() {
+    const add = location.hash === "#add";
+    $("#find-view").hidden = add;
+    $("#add-view").hidden = !add;
+    $("#tab-find").removeAttribute("aria-current");
+    $("#tab-add").removeAttribute("aria-current");
+    $(add ? "#tab-add" : "#tab-find").setAttribute("aria-current", "page");
+    if (add) {
+      // The form loads only when an owner opens it.
+      const { startForm } = await import("./form.js");
+      startForm({ now: this.now });
+    }
   }
 
   buildControls() {
@@ -62,7 +67,7 @@ class Helper {
     const kinds = [...new Set(this.index.shops.map((s) => s.business.kind))].sort((a, b) => KINDS[a].localeCompare(KINDS[b]));
     $("#kind").append(...kinds.map((k) => el("option", { value: k, text: KINDS[k] })));
     const today = localNow(this.index.timezone, this.now()).date;
-    $("#day").append(...pickableDays(today).map((d, i) => el("option", { value: d, text: i === 0 ? "Today at…" : i === 1 ? `Tomorrow at…` : `${dateText(d)} at…` })));
+    $("#day").append(...pickableDays(today).map((d, i) => el("option", { value: d, text: i === 0 ? "Today at…" : i === 1 ? "Tomorrow at…" : `${dateText(d)} at…` })));
 
     let typing;
     $("#q").addEventListener("input", () => {
@@ -77,6 +82,23 @@ class Helper {
     $("#day").addEventListener("change", () => this.update({ ...this.filters, day: $("#day").value, time: $("#day").value ? $("#time").value : "" }));
     $("#time").addEventListener("change", () => this.update({ ...this.filters, time: $("#time").value }));
     $("#clear").addEventListener("click", () => this.update(parseFilters("")));
+    // A shop's name is a shareable link; on this page it opens the shop in place.
+    $("#results").addEventListener("click", (event) => {
+      const link = event.target.closest(".shop h2 a");
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      this.openShop(link.closest(".shop").dataset.shop);
+    });
+  }
+
+  /** Keep the filters, the open shop and a fixed clock in the address. */
+  writeAddress() {
+    const p = new URLSearchParams(filtersToQuery(this.filters));
+    if (this.openId) p.set("shop", this.openId);
+    const fixed = new URLSearchParams(location.search).get("now");
+    if (fixed) p.set("now", fixed);
+    const query = p.toString();
+    history.replaceState(null, "", `${location.pathname}${query ? `?${query}` : ""}${location.hash}`);
   }
 
   /**
@@ -85,16 +107,14 @@ class Helper {
    * :return: How many shops the page now lists.
    */
   show(filters) {
+    if (location.hash === "#add") location.hash = "#find";
     this.update(filters);
     return findShops(this.index, this.filters, this.now()).results.length;
   }
 
   update(filters) {
     this.filters = filters;
-    const query = filtersToQuery(filters);
-    const fixed = new URLSearchParams(location.search).get("now");
-    const keep = fixed ? `${query ? "&" : ""}now=${encodeURIComponent(fixed)}` : "";
-    history.replaceState(null, "", `${location.pathname}${query || keep ? "?" : ""}${query}${keep}`);
+    this.writeAddress();
     this.render();
   }
 
@@ -114,6 +134,7 @@ class Helper {
     this.syncControls();
     const { moment, results } = findShops(this.index, this.filters, this.now());
     $("#summary").textContent = this.summary(results.length, moment);
+    this.cards.clear();
     const list = $("#results");
     if (!results.length) {
       list.replaceChildren(el("li", { class: "empty" },
@@ -121,7 +142,39 @@ class Helper {
         el("p", { class: "muted", text: "Try fewer words, another time, or clear the filters." })));
       return;
     }
-    list.replaceChildren(...results.map((r) => this.card(r, moment)));
+    list.replaceChildren(...results.map((r) => {
+      const card = shopCard(r, {
+        now: this.now,
+        picked: !moment.now,
+        showLate: this.filters.open !== "late",
+        open: r.shop.id === this.openId,
+        onToggle: (id, open) => this.toggled(id, open),
+      });
+      this.cards.set(r.shop.id, card);
+      return card.node;
+    }));
+  }
+
+  toggled(id, open) {
+    if (open) {
+      // One shop open at a time keeps the page short.
+      for (const [other, card] of this.cards) if (other !== id && card.isOpen()) card.close();
+      this.openId = id;
+    } else if (this.openId === id) {
+      this.openId = "";
+    }
+    this.writeAddress();
+  }
+
+  refreshStatuses() {
+    const moment = momentOf(this.filters, this.index.timezone, this.now());
+    for (const [id, card] of this.cards) {
+      const shop = this.index.shops.find((s) => s.id === id);
+      const status = statusAt(shop.business, moment.date, moment.minutes);
+      const line = card.node.querySelector(".status");
+      line.className = `status ${status.status}`;
+      line.textContent = moment.now ? status.text : thenText(status.text);
+    }
   }
 
   summary(count, moment) {
@@ -132,26 +185,19 @@ class Helper {
       : `${count} of ${of} shops fit${when}`;
   }
 
-  card({ shop, status, late, items, answer }, moment) {
-    const b = shop.business;
-    const page = shop.url;
-    const head = el("div", { class: "shop-head" },
-      el("h2", {}, el("a", { href: page, text: b.name })),
-      el("span", { class: `status ${status.status}`, text: moment.now ? status.text : thenText(status.text) }));
-    const where = el("p", { class: "where", text: `${KINDS[b.kind]} · ${b.address}${late && this.filters.open !== "late" ? " · open after 10pm" : ""}` });
-    const tagline = b.tagline ? el("p", { class: "tagline", text: b.tagline }) : null;
-    const found = items.length
-      ? el("ul", { class: "items", "aria-label": `Matches at ${b.name}` }, ...items.map((item) => el("li", {},
-        el("span", {}, item.name, item.description ? el("small", { text: item.description }) : null),
-        item.price ? el("span", { class: "price", text: item.price }) : null)))
-      : null;
-    const said = answer ? el("p", { class: "answer" }, el("strong", { text: `${answer.question} ` }), el("q", { text: answer.answer })) : null;
-    const actions = el("div", { class: "actions" },
-      el("a", { class: "button", href: page, text: "Visit the shop's page" }),
-      b.booking ? el("a", { href: `${page}#booking`, text: `Book${b.booking.options?.length ? ` (${b.booking.options.slice(0, 2).join(", ").toLowerCase()})` : ""}` }) : null,
-      b.contact?.phone ? el("a", { href: `tel:${b.contact.phone.replace(/[^\d+]/g, "")}`, text: `Call ${b.contact.phone}` }) : null);
-    const card = el("li", { class: "shop", "data-shop": b.id }, head, where, tagline, found, said, actions);
-    if (/^#[0-9a-f]{6}$/i.test(b.theme?.primary ?? "")) card.style.setProperty("--shop", b.theme.primary);
+  /**
+   * Open one shop's details on the page, clearing filters that hide it.
+   *
+   * :param id: The shop's web name.
+   * :return: The shop's card controls, or null when no listed shop has that name.
+   */
+  openShop(id) {
+    if (!this.index.shops.some((s) => s.id === id)) return null;
+    if (location.hash === "#add") location.hash = "#find";
+    if (!this.cards.has(id)) this.update(parseFilters(""));
+    const card = this.cards.get(id);
+    card.open();
+    card.node.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     return card;
   }
 
@@ -161,9 +207,8 @@ class Helper {
     if (!missing.length) return;
     box.hidden = false;
     box.querySelector("summary").textContent = `${missing.length} shop${missing.length === 1 ? " is" : "s are"} waiting to join`;
-    box.querySelector("ul").replaceChildren(...missing.map((m) => el("li", { "data-site": m.site ?? "" },
-      el("strong", { text: m.name ?? m.site ?? "A shop" }),
-      m.url ? el("span", {}, " · ", el("a", { href: m.url, text: m.url })) : null,
+    box.querySelector("ul").replaceChildren(...missing.map((m) => el("li", { "data-id": m.id },
+      el("strong", { text: m.name ?? m.id }),
       ...m.problems.map((p) => el("div", { class: "problem" },
         el("span", { text: p.problem }),
         el("ul", {}, ...p.reasons.slice(0, 4).map((r) => el("li", { text: r })),
@@ -171,7 +216,7 @@ class Helper {
   }
 }
 
-/** The running helper, for site.js and site-actions.js; null when the index failed to load. */
+/** The running page, for site.js and site-actions.js; null when the index failed to load. */
 export let App = null;
 
 try {
@@ -185,5 +230,5 @@ try {
   await Promise.all(pageTools(helper).map((tool) => context.registerTool(tool)));
 } catch (error) {
   $("#summary").textContent = `The list of shops could not be loaded (${error.message}).`;
-  console.error("The helper could not start", error);
+  console.error("The page could not start", error);
 }

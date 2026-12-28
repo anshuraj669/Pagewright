@@ -1,21 +1,13 @@
 {
-  "_comment": "Where each site is served. 'local' matches the npm serve scripts. Before 'npm run build:public', replace the 'public' addresses with your real Cloudflare Pages (or other HTTPS) ones: the neighbourhood helper's partner tools, allowed_peers and CSP are built from them. renters-guide and library are the Wrenford examples in examples/.",
+  "_comment": "Where each site is served. 'local' matches the npm serve scripts. Before 'npm run build:public', set 'public' to your real Cloudflare Pages (or other HTTPS) address: shop links in shops-index.json are built from it. renters-guide and library are the Wrenford examples in examples/.",
   "local": {
     "renters-guide": "http://127.0.0.1:8180",
     "library": "http://localhost:8181",
-    "corner-cafe": "http://127.0.0.1:8190",
-    "corner-keys": "http://127.0.0.1:8193",
-    "late-pharmacy": "http://127.0.0.1:8194",
-    "broken-shop": "http://127.0.0.1:8199",
     "neighbourhood": "http://localhost:8200"
   },
   "public": {
     "renters-guide": "https://wrenford-example-guide.pages.dev",
     "library": "https://wrenford-example-library.pages.dev",
-    "corner-cafe": "https://millbrook-corner-cafe.pages.dev",
-    "corner-keys": "https://millbrook-corner-keys.pages.dev",
-    "late-pharmacy": "https://millbrook-late-pharmacy.pages.dev",
-    "broken-shop": "https://millbrook-broken-shop.pages.dev",
-    "neighbourhood": "https://millbrook.pages.dev"
+    "neighbourhood": "https://shopkit-millbrook.pages.dev"
   }
 }

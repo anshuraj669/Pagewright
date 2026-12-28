@@ -5,7 +5,7 @@
       "name": "millbrook_helper",
       "front_man": "neighbourhood_helper",
       "hocon": "./millbrook_helper.network.json",
-      "description": "The Millbrook neighbourhood helper: finds which local shops are open and what they offer, from each shop's own website, and asks the shops' own assistants when you agree.",
+      "description": "The Millbrook neighbourhood helper: finds which local shops are open and what they offer, answers from each shop owner's own details, and fills in a shop's booking form for you.",
       "tags": [
         "agentified-website",
         "webmcp",
@@ -16,8 +16,8 @@
         "What's open in Millbrook right now?",
         "Where can I get a vegan lunch?",
         "Is there a pharmacy open late tonight?",
-        "Who can copy a car key on Saturday morning?",
-        "Can you book a table for me?"
+        "Book a table for 2 at Corner Café on Saturday at 11:00",
+        "Can you pay for my order?"
       ]
     }
   ],
@@ -26,15 +26,11 @@
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"
   },
-  "allowed_peers": [
-    "http://127.0.0.1:8190",
-    "http://127.0.0.1:8193",
-    "http://127.0.0.1:8194"
-  ],
+  "allowed_peers": [],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Calls only the shops listed in shops-index.json, after the resident agrees to each one."
+    "note": "Local agents and page-local actions only."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -79,11 +75,16 @@
     "agentTools": [
       "find_shops",
       "get_shop_details",
-      "show_on_page"
+      "check_opening",
+      "search_offerings",
+      "get_answers",
+      "show_on_page",
+      "open_shop",
+      "prepare_booking"
     ]
   },
   "neighbourhood": {
-    "kit": "shop-kit/0.1",
+    "kit": "shop-kit/0.2",
     "name": "Millbrook",
     "timezone": "Europe/London",
     "shops": "./shops-index.json"

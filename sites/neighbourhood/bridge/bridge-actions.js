@@ -1,7 +1,8 @@
-// What the helper shares with other agent sites through its action bridge: its two reads,
-// find_shops and get_shop_details, the very same definitions the page registers. They
-// only read the public shops-index.json, so every site may call them: callerOrigins ["*"].
-// show_on_page is never shared: it changes this page.
+// What this page shares with other agent sites through its action bridge: its five reads
+// (find_shops, get_shop_details, check_opening, search_offerings, get_answers), the very
+// same definitions the page registers. They only read the public shops-index.json, so
+// every site may call them: callerOrigins ["*"]. The writes (show_on_page, open_shop,
+// prepare_booking) are never shared: they change this page.
 import { ModelContextPolyfill } from "../lib/webmcp-agentify/webmcp-polyfill.js";
 import { agentify } from "../lib/webmcp-agentify/webmcp-agentify.js";
 import { readTools } from "../js/helper-tools.js";

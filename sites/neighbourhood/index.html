@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Neighbourhood helper</title>
-  <meta name="description" content="What's open nearby and what each shop offers, from the shops' own websites.">
+  <title>Neighbourhood shops</title>
+  <meta name="description" content="Every local shop on one page: what's open, what each one offers, and how to book. Shop owners can add their shop here too.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="helper.css">
+  <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="assistant.css">
   <link rel="alternate" type="application/json" href="shops-index.json" title="Every shop listed here, for other sites and agents">
   <script type="module" src="js/helper.js"></script>
@@ -17,49 +17,54 @@
   <a class="skip" href="#assistant">Skip to the assistant</a>
   <header class="top">
     <div class="wrap">
-      <p class="eyebrow">Neighbourhood helper</p>
+      <p class="eyebrow">Neighbourhood shops</p>
       <h1 id="title">Shops nearby</h1>
       <p id="about" class="lede"></p>
+      <nav class="tabs" aria-label="This page">
+        <a href="#find" id="tab-find" class="tab" aria-current="page">Find a shop</a>
+        <a href="#add" id="tab-add" class="tab">Add your shop</a>
+      </nav>
     </div>
   </header>
 
-  <main class="wrap layout">
+  <!-- View 1: find a shop. Each shop's details open inside its card. -->
+  <main id="find-view" class="wrap layout">
     <div class="finder-column">
-    <form id="finder" class="finder" role="search" aria-label="Find a shop">
-      <label class="search">
-        <span class="visually-hidden">What are you looking for?</span>
-        <input id="q" name="q" type="search" placeholder="What are you looking for? Try “vegan lunch” or “car key”" autocomplete="off" maxlength="100">
-      </label>
-      <div id="quick" class="quick" aria-label="Quick filters"></div>
-      <div class="more">
-        <label>Kind of shop
-          <select id="kind" name="kind"><option value="">Any</option></select>
+      <form id="finder" class="finder" role="search" aria-label="Find a shop">
+        <label class="search">
+          <span class="visually-hidden">What are you looking for?</span>
+          <input id="q" name="q" type="search" placeholder="What are you looking for? Try “vegan lunch” or “car key”" autocomplete="off" maxlength="100">
         </label>
-        <label>When
-          <select id="day" name="day"><option value="">Now</option></select>
-        </label>
-        <label id="time-label" hidden>At
-          <input id="time" name="time" type="time" value="12:00" step="900">
-        </label>
-        <button id="clear" type="button" class="link">Clear all</button>
-      </div>
-    </form>
+        <div id="quick" class="quick" aria-label="Quick filters"></div>
+        <div class="more">
+          <label>Kind of shop
+            <select id="kind" name="kind"><option value="">Any</option></select>
+          </label>
+          <label>When
+            <select id="day" name="day"><option value="">Now</option></select>
+          </label>
+          <label id="time-label" hidden>At
+            <input id="time" name="time" type="time" value="12:00" step="900">
+          </label>
+          <button id="clear" type="button" class="link">Clear all</button>
+        </div>
+      </form>
 
-    <p id="summary" class="summary" role="status" aria-live="polite"></p>
-    <ol id="results" class="results" aria-label="Shops"></ol>
+      <p id="summary" class="summary" role="status" aria-live="polite"></p>
+      <ol id="results" class="results" aria-label="Shops"></ol>
 
-    <details id="not-listed" class="not-listed" hidden>
-      <summary></summary>
-      <p class="muted">These shops asked to join, but their website has problems the helper can't work around. Each problem is in the shop's own files, so the owner can fix it.</p>
-      <ul></ul>
-    </details>
+      <details id="not-listed" class="not-listed" hidden>
+        <summary></summary>
+        <p class="muted">These shops asked to join, but their details have problems the page can't work around. Each problem is in the shop's own business.json, so the owner can fix it with "Add your shop".</p>
+        <ul></ul>
+      </details>
     </div>
 
     <aside id="assistant" class="assistant-column" aria-labelledby="assistant-heading">
       <h2 id="assistant-heading">Ask the helper</h2>
-      <p>Say what you need in your own words. It searches the shops above, and can ask a shop's own assistant when you agree.</p>
-      <p class="assistant-note muted">Your messages and the shops' details go to the AI provider you choose in the settings below. A shop only hears from you after you press Allow on its card.</p>
-      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the filters.</p>
+      <p>Say what you need in your own words. It searches the shops, opens a shop's details, and fills in its booking form for you to send.</p>
+      <p class="assistant-note muted">Your messages and the shops' details go to the AI provider you choose in the settings below. Nothing is sent to a shop: you send any booking message yourself.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
       <div id="agent-app">
         <div data-ns-slot="header"></div>
         <div data-ns-slot="chat"></div>
@@ -69,9 +74,121 @@
     </aside>
   </main>
 
+  <!-- View 2: a shop owner adds their shop. The preview is the shop as it will look above. -->
+  <section id="add-view" class="wrap" aria-labelledby="add-title" hidden>
+    <div class="add-intro">
+      <div>
+        <h2 id="add-title">Add your shop</h2>
+        <p>Fill in what customers ask about. The preview shows your shop exactly as it will look on this page. When you're done, download your <code>business.json</code> and send it to the neighbourhood's organiser.</p>
+      </div>
+      <div class="add-actions">
+        <button type="button" id="load-example">Start from an example</button>
+        <label class="file-button">Open a business.json<input type="file" id="open-file" accept="application/json,.json"></label>
+        <button type="button" id="start-over" class="quiet">Start over</button>
+      </div>
+    </div>
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <div class="add-layout">
+      <form id="form" class="form" novalidate>
+        <fieldset class="step" id="step-basics">
+          <legend><span class="num">1</span> Basics</legend>
+          <div class="grid two">
+            <label class="field">Shop name <input data-path="name" maxlength="80" autocomplete="organization" required></label>
+            <label class="field">Kind of shop <select data-path="kind" required><option value="">Choose…</option></select></label>
+          </div>
+          <label class="field">One line about it <span class="hint">Shown under the name, like “Coffee, soup and fresh bakes on Mill Lane”.</span><input data-path="tagline" maxlength="140"></label>
+          <label class="field">About the shop <span class="hint">A few sentences. Leave a blank line between paragraphs.</span><textarea data-path="about" rows="4" maxlength="1200"></textarea></label>
+          <div class="grid two">
+            <label class="field">Address <input data-path="address" maxlength="200" autocomplete="street-address" required></label>
+            <label class="field">Area or neighbourhood <input data-path="area" maxlength="60" required></label>
+          </div>
+          <details class="more-fields">
+            <summary>Web name, time zone, currency and colour</summary>
+            <div class="grid two">
+              <label class="field">Web name <span class="hint">Used in links, like corner-cafe. Made from the name unless you change it.</span><input data-path="id" maxlength="40" pattern="[a-z0-9]+(-[a-z0-9]+)*"></label>
+              <label class="field">Time zone <span class="hint">Opening times are worked out in this time zone.</span><input data-path="timezone" list="zones"></label>
+              <label class="field">Currency <span class="hint">A 3-letter code, like GBP, EUR, USD or INR.</span><input data-path="currency" maxlength="3" list="currencies"></label>
+              <label class="field">Colour <input data-path="color" type="color"></label>
+            </div>
+            <datalist id="zones"></datalist>
+            <datalist id="currencies"><option value="GBP"><option value="EUR"><option value="USD"><option value="INR"><option value="CAD"><option value="AUD"><option value="JPY"><option value="ZAR"><option value="NGN"><option value="AED"></datalist>
+          </details>
+        </fieldset>
+
+        <fieldset class="step" id="step-hours" data-field="hours">
+          <legend><span class="num">2</span> Opening hours</legend>
+          <p class="hint">For hours past midnight, close at 24:00 and open at 00:00 the next day.</p>
+          <div id="hours-rows" class="hours-rows"></div>
+          <button type="button" id="copy-monday" class="quiet small">Copy Monday to Tuesday–Friday</button>
+          <h3>Days you're closed <span class="hint">Holidays or a week away. Leave the last day empty for one day.</span></h3>
+          <div id="closure-rows" data-field="closures"></div>
+          <button type="button" class="quiet small" data-add="closures">Add a closed day</button>
+        </fieldset>
+
+        <fieldset class="step" id="step-offerings" data-field="offerings">
+          <legend><span class="num">3</span> What you offer</legend>
+          <p class="hint">Items or services with prices. Tags help people find them, like “vegan” or “while you wait”. Leave a row empty to skip it.</p>
+          <div id="offering-rows"></div>
+          <button type="button" class="quiet small" data-add="offerings">Add an item</button>
+        </fieldset>
+
+        <fieldset class="step" id="step-faqs" data-field="faqs">
+          <legend><span class="num">4</span> Questions people ask</legend>
+          <p class="hint">Up to 10. The assistant quotes your answers word for word.</p>
+          <div id="faq-rows"></div>
+          <button type="button" class="quiet small" data-add="faqs">Add a question</button>
+        </fieldset>
+
+        <fieldset class="step" id="step-contact" data-field="contact">
+          <legend><span class="num">5</span> Contact and booking</legend>
+          <div class="grid three">
+            <label class="field">Phone <input data-path="contact.phone" type="tel" autocomplete="tel"></label>
+            <label class="field">Email <input data-path="contact.email" type="email" autocomplete="email"></label>
+            <label class="field">WhatsApp <span class="hint">With country code, like +44.</span><input data-path="contact.whatsapp" type="tel"></label>
+          </div>
+          <label class="check"><input type="checkbox" data-path="booking.enabled"> People can ask to book through this page</label>
+          <div id="booking-fields" class="booking-fields" hidden>
+            <p class="hint">Customers fill in a form; it opens a message to you in their own email or WhatsApp, or gives them your number to call. Nothing is stored and nothing is sent without them pressing Send. You reply to confirm.</p>
+            <div class="grid three">
+              <label class="field">Requests come by <select data-path="booking.via"><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="phone">Phone call</option></select></label>
+              <label class="field">What people can book <span class="hint">Separate with commas.</span><input data-path="booking.options" placeholder="Table, Whole cake"></label>
+              <label class="field">Most people per booking <input data-path="booking.maxPeople" type="number" min="1" max="50"></label>
+            </div>
+            <label class="field">Note for customers <input data-path="booking.note" maxlength="200" placeholder="We reply within a day to confirm."></label>
+          </div>
+        </fieldset>
+
+        <section class="step finish" aria-labelledby="finish-title">
+          <h3 id="finish-title">Join the neighbourhood</h3>
+          <div id="problems" aria-live="polite"></div>
+          <div class="finish-actions">
+            <button type="button" id="download" class="primary">Download business.json</button>
+          </div>
+          <div id="joined" hidden>
+            <h4>What happens next</h4>
+            <ol>
+              <li>Send the file you just downloaded to the neighbourhood's organiser.</li>
+              <li>They add it to the site as <code id="join-path">shops/your-shop/business.json</code>, add your web name to <code>neighbourhood.members.json</code>, and publish the site again.</li>
+              <li>Your shop then appears under "Find a shop", and the helper can answer about it. To change something later, open your business.json here, edit it, and send it again.</li>
+            </ol>
+          </div>
+        </section>
+      </form>
+
+      <aside class="preview" aria-labelledby="preview-title">
+        <div class="preview-bar">
+          <h3 id="preview-title">Preview</h3>
+          <span id="preview-state" class="hint" role="status">Starting…</span>
+        </div>
+        <div id="preview" class="preview-body"></div>
+      </aside>
+    </div>
+  </section>
+
   <footer class="foot wrap">
-    <p>Every fact here comes from the shops' own websites, from the <code>business.json</code> each owner made with Shop Kit. Opening times are worked out in the neighbourhood's own time, and nothing you search for leaves this page.</p>
-    <p>For other sites and agents: <a href="shops-index.json">shops-index.json</a> lists every shop, with its page and agent network, and <a href="agent-manifest.json">agent-manifest.json</a> describes this helper's own assistant.</p>
+    <p>Every fact here comes from the <code>business.json</code> each shop owner made with "Add your shop". Opening times are worked out in the neighbourhood's own time, and nothing you search for or type leaves this page, except what you choose to send yourself.</p>
+    <p>An <a href="https://github.com/cognizant-ai-labs/agentic-web">open agentic website</a> (MVP Profile 0.3). For other sites and agents: <a href="shops-index.json">shops-index.json</a> lists every shop, and <a href="agent-manifest.json">agent-manifest.json</a> describes this page's assistant, which other sites can call. Made with Shop Kit, open source under Apache-2.0.</p>
   </footer>
 </body>
 </html>

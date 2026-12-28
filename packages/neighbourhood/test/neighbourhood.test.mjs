@@ -1,17 +1,17 @@
-// Tests for the neighbourhood helper: the index build (who is listed, who is refused and
+// Tests for the neighbourhood page: the index build (who is listed, who is refused and
 // why) and the filters behind the page, against the real demo shops at fixed moments.
 // Run: node --test "packages/neighbourhood/test/*.test.mjs"   (after npm run build)
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { buildIndex } from "../make-neighbourhood.mjs";
+import { buildIndex, readShop } from "../make-neighbourhood.mjs";
 // The built copy, because filters.js imports the Shop Kit modules from the site's kit/.
 import { filtersToQuery, findShops, parseFilters, QUICK, quickIsOn, toggleQuick } from "../../../sites/neighbourhood/js/filters.js";
 
 const SITE = new URL("../../../sites/neighbourhood/", import.meta.url);
 const index = JSON.parse(await readFile(new URL("shops-index.json", SITE), "utf8"));
 const list = JSON.parse(await readFile(new URL("neighbourhood.members.json", SITE), "utf8"));
-const cafe = JSON.parse(await readFile(new URL("../../../sites/shops/corner-cafe/business.json", import.meta.url), "utf8"));
+const cafe = JSON.parse(await readFile(new URL("shops/corner-cafe/business.json", SITE), "utf8"));
 
 // London is on GMT in winter, so these UTC times are also the shops' local times.
 const SAT_11 = new Date("2027-01-02T11:00:00Z");
@@ -21,36 +21,37 @@ const names = ({ results }) => results.map((r) => r.shop.business.id);
 const find = (query, at = SAT_11) => findShops(index, parseFilters(query), at);
 
 test("index: the three demo shops are listed and the broken shop is refused, with reasons", () => {
-  assert.deepEqual(index.shops.map((s) => s.business.id), ["corner-cafe", "corner-keys", "late-pharmacy"]);
-  assert.equal(index.shops[0].network, `${index.shops[0].url}corner_cafe`);
-  assert.equal(index.shops[0].ask_tool, "corner_cafe");
+  assert.deepEqual(index.shops.map((s) => s.id), ["corner-cafe", "corner-keys", "late-pharmacy"]);
+  assert.equal(index.page, "http://localhost:8200/");
+  assert.equal(index.shops[0].link, "http://localhost:8200/?shop=corner-cafe");
+  assert.equal(index.shops[0].data, "http://localhost:8200/shops/corner-cafe/business.json");
   assert.equal(index.not_listed.length, 1);
   const [broken] = index.not_listed;
-  assert.equal(broken.name, "Bob's Bikes");
-  assert.deepEqual(broken.problems.map((p) => p.problem), ["business.json needs fixing", "Its assistant can't be called"]);
+  assert.deepEqual([broken.id, broken.name], ["bobs-bikes", "Bob's Bikes"]);
+  assert.deepEqual(broken.problems.map((p) => p.problem), ["business.json needs fixing"]);
   assert.equal(broken.problems[0].reasons.length, 7);
   assert.ok(broken.problems[0].reasons.some((r) => /time zone/.test(r)));
-  // Every mistake its README lists, including the one only a real host would show.
-  const agent = broken.problems[1].reasons.join("\n");
-  assert.match(agent, /agent-manifest\.json sends no Access-Control-Allow-Origin/);
-  assert.match(agent, /missing tool 'repair_desk'/);
-  assert.match(agent, /no actions\.bridge/);
 });
 
 test("index: the built site is current", async () => {
-  for (const file of ["js/filters.js", "js/helper.js", "js/helper-tools.js", "index.html", "helper.css", "site.js", "site-actions.js", "bridge/bridge-actions.js"]) {
+  for (const file of ["js/filters.js", "js/helper.js", "js/helper-tools.js", "js/details.js", "js/form.js", "index.html", "styles.css", "site.js", "site-actions.js", "bridge/bridge-actions.js"]) {
     const source = await readFile(new URL(`../site/${file}`, import.meta.url), "utf8");
     assert.equal(await readFile(new URL(file, SITE), "utf8"), source, `${file}: run npm run build`);
   }
+  for (const file of ["business.js", "hours.js", "search.js", "booking.js", "shared-tools.js", "draft.js"]) {
+    const source = await readFile(new URL(`../../shop-kit/js/${file}`, import.meta.url), "utf8");
+    assert.equal(await readFile(new URL(`kit/${file}`, SITE), "utf8"), source, `kit/${file}: run npm run build`);
+  }
 });
 
-test("index: a shop in another time zone or with a taken web name is refused", () => {
+test("index: another time zone, a wrong folder, a missing file and a double listing are refused", async () => {
   const away = { ...structuredClone(cafe), id: "away-cafe", timezone: "Asia/Kolkata" };
-  const ok = (url, business) => ({ url, business, network: `${url}${business.id.replace(/-/g, "_")}`, problems: [] });
-  const joined = [ok("https://a.example/", cafe), ok("https://b.example/", away), ok("https://c.example/", cafe)];
-  const built = buildIndex({ ...list, members: [{ site: "a" }, { site: "b" }, { site: "c" }] }, joined, "local");
-  assert.deepEqual(built.shops.map((s) => s.url), ["https://a.example/"]);
-  assert.deepEqual(built.not_listed.map((m) => m.problems[0].problem), ["Another time zone", "Web name taken"]);
+  const read = [{ business: cafe, problems: [] }, { business: away, problems: [] }, { business: cafe, problems: [] }];
+  const built = buildIndex({ ...list, shops: ["corner-cafe", "away-cafe", "corner-cafe"] }, read, "https://millbrook.example", "public");
+  assert.deepEqual(built.shops.map((s) => s.link), ["https://millbrook.example/?shop=corner-cafe"]);
+  assert.deepEqual(built.not_listed.map((m) => m.problems[0].problem), ["Another time zone", "Listed twice"]);
+  assert.deepEqual((await readShop("nowhere")).problems[0].reasons, ["There is no shops/nowhere/business.json."]);
+  assert.equal((await readShop("../etc")).problems[0].problem, "Not a shop folder");
 });
 
 test("open now: Saturday morning, Saturday night and Christmas Day", () => {

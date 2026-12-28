@@ -1,17 +1,20 @@
-// End-to-end check of the neighbourhood helper in a real browser, with no AI. Start it first:
-//   npm run serve:helper &
-//   CHROME_PATH=/usr/bin/google-chrome npm run e2e:helper
+// End-to-end check of "Find a shop" on the neighbourhood page, in a real browser, with no
+// AI. Start the site first:
+//   npm run serve &
+//   CHROME_PATH=/usr/bin/google-chrome npm run e2e:find
 // The page's ?now= parameter fixes the clock, so the results do not depend on the day.
+// SITE_URL=https://<site>/ runs the same checks against the deployed site.
 // Proves: the shops come from shops-index.json; quick buttons, search, kind and a picked
-// day and time filter them; the filters live in the address; the broken shop is shown as
-// waiting to join, with its reasons; and the page fits a phone with no errors.
+// day and time filter them; a shop's details and booking form open inside its card, on
+// the same page; the filters and the open shop live in the address; the broken shop is
+// shown as waiting to join, with its reasons; and the page fits a phone with no errors.
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const OUT = process.env.E2E_OUT || fileURLToPath(new URL("./screenshots", import.meta.url));
 mkdirSync(OUT, { recursive: true });
-const HELPER = process.env.HELPER_URL || "http://localhost:8200/";
+const HELPER = process.env.SITE_URL || "http://localhost:8200/";
 const SAT_11 = "now=2027-01-02T11:00:00Z";
 
 const failures = [];
@@ -35,11 +38,12 @@ const quick = (id) => page.click(`[data-quick="${id}"]`).then(settle);
 await page.goto(`${HELPER}?${SAT_11}`);
 await page.waitForSelector("#results .shop");
 expect((await page.textContent("h1")) === "Shops in Millbrook", "the page is named after the neighbourhood");
-expect(!(await page.isVisible("#time")), "the time box is hidden while the helper shows now");
+expect(!(await page.isVisible("#time")), "the time box is hidden while the page shows now");
 expect((await summary()) === "All 3 shops", `all three shops are listed (${await summary()})`);
 expect((await page.textContent('[data-shop="corner-cafe"] .status')).startsWith("Open until 16:00"), "the café's opening is worked out for the shop's own time");
 const link = await page.getAttribute('[data-shop="corner-keys"] h2 a', "href");
-expect(link === "http://127.0.0.1:8193/", `a card links to the shop's own page (${link})`);
+expect(new URL(link).searchParams.get("shop") === "corner-keys" && new URL(link).pathname === new URL(HELPER).pathname, `a shop's link opens it on this same page (${link})`);
+expect(!(await page.isVisible("#add-view")), "\"Add your shop\" stays hidden until asked for");
 expect(await page.isVisible("#not-listed"), "the broken shop is shown as waiting to join");
 await page.click("#not-listed summary");
 const waiting = await page.textContent("#not-listed");
@@ -90,10 +94,42 @@ await page.goto(`${HELPER}?kind=health&${SAT_11}`);
 await page.waitForSelector("#results .shop");
 expect(JSON.stringify(await shops()) === '["late-pharmacy"]', "the kind filter works from the address");
 
-// ---------- 5. Christmas Day, and a phone
+// ---------- 5. a shop's details and booking, inside its card on this page
+await page.goto(`${HELPER}?${SAT_11}`);
+await page.waitForSelector("#results .shop");
+const before = page.url();
+await page.click('[data-shop="corner-keys"] h2 a');
+await page.waitForSelector('[data-shop="corner-keys"] .details');
+expect(new URL(page.url()).pathname === new URL(before).pathname, "clicking a shop's name stays on the same page");
+const sections = await page.$$eval('[data-shop="corner-keys"] .details h3', (h) => h.map((x) => x.textContent).join(", "));
+expect(sections === "About, Opening hours, Find and contact, What they offer, Questions people ask, Book", `its details open inside its card (${sections})`);
+expect(new URL(page.url()).searchParams.get("shop") === "corner-keys", "and the open shop is in the address, to share");
+const hours = await page.textContent('[data-shop="corner-keys"] .hours-table');
+expect(/Monday08:30–12:30, 13:30–17:30/.test(hours.replace(/\s+/g, "")) || /08:30–12:30, 13:30–17:30/.test(hours), "with the week's hours, lunch break included");
+await page.click('[data-shop="corner-cafe"] .details-toggle');
+expect(!(await page.isVisible('[data-shop="corner-keys"] .details')), "opening another shop closes the first");
+await page.fill('[data-booking="corner-cafe"] input[name=date]', "2027-01-02");
+await page.fill('[data-booking="corner-cafe"] input[name=time]', "13:00");
+await page.fill('[data-booking="corner-cafe"] input[name=name]', "Ana Silva");
+await page.click('[data-booking="corner-cafe"] button[type=submit]');
+const out = await page.textContent('[data-shop="corner-cafe"] .booking-out');
+const mail = await page.getAttribute('[data-shop="corner-cafe"] .booking-out a', "href").catch(() => "");
+expect(/Ready to send: Table for 2, Saturday 2 January at 13:00, under Ana Silva/.test(out) && /Nothing has been sent yet/.test(out), "its booking form prepares a message and sends nothing");
+expect(mail.startsWith("mailto:hello@cornercafe.example?"), "the message opens in the resident's own email");
+await page.fill('[data-booking="corner-cafe"] input[name=time]', "18:00");
+await page.click('[data-booking="corner-cafe"] button[type=submit]');
+expect(/closed then/.test(await page.textContent('[data-shop="corner-cafe"] .booking-out')), "a time when the shop is closed is refused");
+await page.goto(`${HELPER}?shop=late-pharmacy&${SAT_11}`);
+await page.waitForSelector('[data-shop="late-pharmacy"] .details');
+expect(await page.isVisible('[data-shop="late-pharmacy"] .details'), "a shared link opens that shop's details");
+
+// ---------- 6. Christmas Day, and a phone
 await page.goto(`${HELPER}?open=now&now=2026-12-25T12:00:00Z`);
-await page.waitForTimeout(800);
-expect(/No shop fits/.test(await page.textContent("#results")), "on Christmas Day nothing is open now");
+// Wait for the list, not a fixed time: over the network the index takes longer. Not
+// waitForFunction: a deployed helper's CSP forbids evaluating strings in the page.
+await page.waitForSelector("#results > li", { timeout: 15000 }).catch(() => {});
+const christmas = await page.textContent("#results");
+expect(/No shop fits/.test(christmas), `on Christmas Day nothing is open now${/No shop fits/.test(christmas) ? "" : ` (the page lists: ${christmas.slice(0, 120)})`}`);
 await page.goto(`${HELPER}?${SAT_11}`);
 await page.waitForSelector("#results .shop");
 await page.screenshot({ path: `${OUT}/helper-desktop.png`, fullPage: true });
@@ -104,5 +140,5 @@ expect(!overflow, "nothing is wider than a phone screen");
 
 expect(problems.length === 0, `no page errors${problems.length ? `: ${problems.join(" | ")}` : ""}`);
 await browser.close();
-console.log(failures.length ? `\n${failures.length} check(s) failed.` : "\nAll helper checks passed.");
+console.log(failures.length ? `\n${failures.length} check(s) failed.` : "\nAll \"Find a shop\" checks passed.");
 process.exit(failures.length ? 1 : 0);

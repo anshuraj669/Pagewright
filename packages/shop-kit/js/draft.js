@@ -5,7 +5,7 @@
 // owner can leave spare rows. rowOf maps each business.json row back to its form row,
 // so checkBusiness()'s messages point at the field the owner actually sees.
 
-import { DAYS } from "../template/js/business.js";
+import { DAYS } from "./business.js";
 
 /** A form row with nothing typed in it. */
 export const blank = {
