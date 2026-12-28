@@ -166,7 +166,7 @@ export function headersForHelper(index) {
   const lines = ["# Written by packages/neighbourhood/make-neighbourhood.mjs. Do not edit.", ""];
   for (const file of cors) lines.push(file, "  Access-Control-Allow-Origin: *", "");
   lines.push("/runtime/sandbox-worker.js", "  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'", "");
-  for (const page of ["/", "/index.html"]) {
+  for (const page of ["/", "/index.html", "/dashboard/", "/dashboard/index.html"]) {
     lines.push(page, `  Content-Security-Policy: ${csp}`, "  Referrer-Policy: strict-origin-when-cross-origin", "  X-Content-Type-Options: nosniff", "");
   }
   return lines.join("\n");

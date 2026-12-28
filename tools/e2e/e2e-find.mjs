@@ -5,8 +5,8 @@
 // The page's ?now= parameter fixes the clock, so the results do not depend on the day.
 // SITE_URL=https://<site>/ runs the same checks against the deployed site.
 // Proves: the shops come from shops-index.json; quick buttons, search, kind and a picked
-// day and time filter them; a shop's details and booking form open inside its card, on
-// the same page; the filters and the open shop live in the address; the broken shop is
+// day and time filter them; each shop links to its own website, and its details and
+// booking form also open inside its card; the filters and the open shop live in the address; the broken shop is
 // shown as waiting to join, with its reasons; and the page fits a phone with no errors.
 import { chromium } from "playwright-core";
 import { mkdirSync } from "node:fs";
@@ -42,8 +42,9 @@ expect(!(await page.isVisible("#time")), "the time box is hidden while the page 
 expect((await summary()) === "All 3 shops", `all three shops are listed (${await summary()})`);
 expect((await page.textContent('[data-shop="corner-cafe"] .status')).startsWith("Open until 16:00"), "the café's opening is worked out for the shop's own time");
 const link = await page.getAttribute('[data-shop="corner-keys"] h2 a', "href");
-expect(new URL(link).searchParams.get("shop") === "corner-keys" && new URL(link).pathname === new URL(HELPER).pathname, `a shop's link opens it on this same page (${link})`);
-expect(!(await page.isVisible("#add-view")), "\"Add your shop\" stays hidden until asked for");
+expect(new URL(link).pathname === `${new URL(HELPER).pathname}s/corner-keys/`, `a shop's name links to its own website (${link})`);
+expect((await page.getAttribute('[data-shop="corner-keys"] [data-site]', "href")) === link, "and so does its Website button");
+expect(!(await page.isVisible("#add-view")), "\"Create your website\" stays hidden until asked for");
 expect(await page.isVisible("#not-listed"), "the broken shop is shown as waiting to join");
 await page.click("#not-listed summary");
 const waiting = await page.textContent("#not-listed");
@@ -98,9 +99,9 @@ expect(JSON.stringify(await shops()) === '["late-pharmacy"]', "the kind filter w
 await page.goto(`${HELPER}?${SAT_11}`);
 await page.waitForSelector("#results .shop");
 const before = page.url();
-await page.click('[data-shop="corner-keys"] h2 a');
+await page.click('[data-shop="corner-keys"] .details-toggle');
 await page.waitForSelector('[data-shop="corner-keys"] .details');
-expect(new URL(page.url()).pathname === new URL(before).pathname, "clicking a shop's name stays on the same page");
+expect(new URL(page.url()).pathname === new URL(before).pathname, "\"Details\" opens the shop on the same page");
 const sections = await page.$$eval('[data-shop="corner-keys"] .details h3', (h) => h.map((x) => x.textContent).join(", "));
 expect(sections === "About, Opening hours, Find and contact, What they offer, Questions people ask, Book", `its details open inside its card (${sections})`);
 expect(new URL(page.url()).searchParams.get("shop") === "corner-keys", "and the open shop is in the address, to share");

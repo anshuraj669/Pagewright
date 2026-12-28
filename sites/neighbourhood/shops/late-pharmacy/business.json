@@ -50,5 +50,5 @@
     "maxPeople": 4,
     "note": "Phone us to book a vaccination or health check. Walk-ins are welcome too."
   },
-  "theme": { "primary": "#1f6e64" }
+  "theme": { "primary": "#1f6e64", "style": "clinic" }
 }

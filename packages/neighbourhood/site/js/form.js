@@ -1,13 +1,10 @@
-// "Add your shop": the owner types, the preview shows the shop exactly as it will look on
-// this page (the same shopCard() and details), and "Download business.json" gives the file
-// the organiser adds to the site. Everything runs in the browser; the draft is saved only
-// in this browser's localStorage.
+// The shop editor in the owners' dashboard: the owner types, every change is checked with
+// the same checkBusiness() the server uses, and the dashboard saves the draft to the
+// owner's account and shows the website preview (dashboard.js). The draft can also be
+// downloaded as business.json, or a business.json opened to edit.
 import { DAYS, DAY_NAMES, KINDS, LIMITS, checkBusiness } from "../kit/business.js";
-import { openingStatus } from "../kit/hours.js";
 import { blank, businessToDraft, draftToBusiness, emptyDraft, formField, slugFor } from "../kit/draft.js";
-import { el, shopCard } from "./details.js";
-
-const STORE = "shopkit-draft-v1";
+import { el } from "./details.js";
 const ENV = {
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/London",
   locale: navigator.language || "en-GB",
@@ -21,14 +18,11 @@ let now = () => new Date();
 let draft = null;
 let current = null;
 let showAllProblems = false;
-let previewTimer = null;
+let hooks = {};
 
-function loadDraft() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORE));
-    if (saved && saved.hours && saved.contact) return saved;
-  } catch {}
-  return emptyDraft(ENV);
+/** A fresh draft for this owner: their shop's name and web name filled in. */
+function freshDraft() {
+  return { ...emptyDraft(ENV), name: hooks.name ?? "", id: hooks.id ?? "", idEdited: Boolean(hooks.id) };
 }
 
 /** "offerings[2].name" -> ["offerings", 2, "name"] */
@@ -55,7 +49,7 @@ function bind(input) {
   else input.value = value ?? "";
   const update = () => {
     setAt(path, input.type === "checkbox" ? input.checked : input.value);
-    if (path === "name" && !draft.idEdited) {
+    if (path === "name" && !draft.idEdited && !hooks.id) {
       draft.id = slugFor(draft.name);
       const id = q('[data-path="id"]');
       if (id) id.value = draft.id;
@@ -143,26 +137,26 @@ function renderRows() {
 }
 
 /** Put the whole draft into the form, after loading an example, a file or a saved draft. */
-function renderAll() {
+function renderAll({ save = false } = {}) {
   qa("#form > fieldset [data-path]").filter((i) => !i.closest("#hours-rows, #closure-rows, #offering-rows, #faq-rows")).forEach((input) => {
     const fresh = input.cloneNode(true); // drop the old listeners
     input.replaceWith(fresh);
     bind(fresh);
   });
   renderRows();
-  changed({ save: false });
+  changed({ save });
 }
 
 // --- checking, saving and the preview ---------------------------------------------
 
 function changed({ save = true } = {}) {
+  if (hooks.id) draft.id = hooks.id;
   current = draftToBusiness(draft);
   q("#booking-fields").hidden = !draft.booking.enabled;
-  if (save) localStorage.setItem(STORE, JSON.stringify(draft));
   showProblems();
   showProgress();
-  clearTimeout(previewTimer);
-  previewTimer = setTimeout(updatePreview, 300);
+  if (save) hooks.save?.(draft);
+  hooks.onChange?.({ business: current.business, problems: problems() });
 }
 
 // --- progress ----------------------------------------------------------------------
@@ -193,7 +187,7 @@ function showProgress() {
     q(`#${step}`)?.toggleAttribute("data-done", ok);
     q(`.stepper [data-step="${step}"]`)?.toggleAttribute("data-done", ok);
   }
-  q("#progress-text").textContent = done === STEPS.length ? "All 5 steps done: ready to download" : `${done} of ${STEPS.length} steps done`;
+  q("#progress-text").textContent = done === STEPS.length ? "All 5 steps done: ready to publish" : `${done} of ${STEPS.length} steps done`;
   q("#progress-bar").style.width = `${(done / STEPS.length) * 100}%`;
 }
 
@@ -250,7 +244,7 @@ function showProblems() {
   qa("#form [aria-invalid]").forEach((n) => n.removeAttribute("aria-invalid"));
   const mount = q("#problems");
   if (!list.length) {
-    mount.replaceChildren(el("p", { class: "ok", text: "✓ Everything is filled in. Your business.json is ready to download." }));
+    mount.replaceChildren(el("p", { class: "ok", text: "✓ Everything is filled in. Your website is ready to publish." }));
     return list;
   }
   if (showAllProblems) {
@@ -261,35 +255,12 @@ function showProblems() {
     }
   }
   mount.replaceChildren(
-    el("p", { text: list.length === 1 ? "1 thing to fix before you download:" : `${list.length} things to fix before you download:` }),
+    el("p", { text: list.length === 1 ? "1 thing to fix before you publish:" : `${list.length} things to fix before you publish:` }),
     el("ul", { class: "problem-list" }, ...list.slice(0, showAllProblems ? 50 : 6).map((p) => el("li", {},
       el("button", { type: "button", class: "link", text: p.message, onclick: () => focusField(p.formField) })))),
     !showAllProblems && list.length > 6 ? el("p", { class: "hint", text: `…and ${list.length - 6} more.` }) : null,
   );
   return list;
-}
-
-/** Draw the shop as residents will see it: its card, with the details open. */
-function updatePreview() {
-  const state = q("#preview-state");
-  const mount = q("#preview");
-  const business = current.business;
-  if (!checkBusiness(business).ok) {
-    const count = problems().length;
-    mount.replaceChildren(el("div", { class: "preview-problems" },
-      el("p", { text: business.name ? `${business.name} will appear here once the form is complete.` : "Your shop will appear here as you fill in the form." }),
-      el("p", { class: "muted", text: `${count === 1 ? "1 thing" : `${count} things`} to fix first: see “Join the neighbourhood” below the form.` })));
-    state.textContent = "Showing what needs fixing";
-    return;
-  }
-  const status = openingStatus(business, now());
-  const card = shopCard({ shop: { id: business.id, link: "#add", business }, status, late: false, items: [] }, { now, open: true });
-  card.node.querySelector(".details-toggle")?.remove();
-  mount.replaceChildren(el("ol", { class: "results", "aria-label": "Preview of your shop" }, card.node));
-  state.textContent = "Up to date";
-  mount.classList.remove("flash");
-  void mount.offsetWidth;
-  mount.classList.add("flash");
 }
 
 // --- download --------------------------------------------------------------------
@@ -309,48 +280,51 @@ function save(name, data, type) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
-function download() {
+/** Show every problem and focus the first; true when there are none. */
+export function checkAll() {
   showAllProblems = true;
   const list = showProblems();
-  if (list.length) {
-    focusField(list[0].formField);
-    return;
-  }
-  save("business.json", `${JSON.stringify(current.business, null, 2)}\n`, "application/json");
-  q("#join-path").textContent = `shops/${current.business.id}/business.json`;
-  q("#joined").hidden = false;
-  celebrate();
+  if (list.length) focusField(list[0].formField);
+  return list.length === 0;
 }
+
+function download() {
+  if (!checkAll()) return;
+  save("business.json", `${JSON.stringify(current.business, null, 2)}\n`, "application/json");
+}
+
+export { celebrate };
 
 // --- start -----------------------------------------------------------------------
 
 async function loadExample() {
   const response = await fetch(new URL("../shops/corner-cafe/business.json", import.meta.url));
-  draft = businessToDraft(await response.json(), ENV);
-  localStorage.setItem(STORE, JSON.stringify(draft));
-  renderAll();
-  notice("Loaded the Corner Café as an example. Change anything you like; your changes are saved in this browser.");
+  const example = businessToDraft(await response.json(), ENV);
+  draft = { ...example, id: hooks.id ?? example.id, idEdited: Boolean(hooks.id) };
+  renderAll({ save: true });
+  notice("Loaded the Corner Café as an example. Change anything you like: your changes are saved to your account as you type.");
 }
 
 /**
- * Start the form, once, when the "Add your shop" view first opens.
+ * Start the editor, once.
  *
- * :param options: {now}: the page's clock, so the preview agrees with the list.
+ * :param options: {draft: the saved draft or null, id and name: the owner's shop,
+ *   save(draft): keep a change, onChange({business, problems}): after every change}
  */
 export function startForm(options = {}) {
   if (started) return;
   started = true;
+  hooks = options;
   now = options.now ?? now;
-  draft = loadDraft();
+  draft = options.draft && options.draft.hours && options.draft.contact ? { ...freshDraft(), ...options.draft } : freshDraft();
   q('[data-path="kind"]').append(...Object.entries(KINDS).map(([value, label]) => el("option", { value, text: label })));
   q("#zones").append(...(Intl.supportedValuesOf?.("timeZone") ?? [ENV.timezone]).map((z) => el("option", { value: z })));
   q("#load-example").addEventListener("click", loadExample);
   q("#start-over").addEventListener("click", () => {
-    if (!confirm("Clear the form and start again? What you typed will be lost unless you downloaded it.")) return;
-    draft = emptyDraft(ENV);
+    if (!confirm("Clear the form and start again? Your published website stays as it is until you publish again.")) return;
+    draft = freshDraft();
     showAllProblems = false;
-    localStorage.removeItem(STORE);
-    renderAll();
+    renderAll({ save: true });
     notice("");
   });
   q("#open-file").addEventListener("change", async (event) => {
@@ -358,10 +332,10 @@ export function startForm(options = {}) {
     event.target.value = "";
     if (!file) return;
     try {
-      draft = businessToDraft(JSON.parse(await file.text()), ENV);
+      const opened = businessToDraft(JSON.parse(await file.text()), ENV);
+      draft = { ...opened, id: hooks.id ?? opened.id, idEdited: Boolean(hooks.id) };
       showAllProblems = true;
-      localStorage.setItem(STORE, JSON.stringify(draft));
-      renderAll();
+      renderAll({ save: true });
       notice(`Opened ${file.name}.`);
     } catch (error) {
       notice(`${file.name} is not a business.json file: ${error.message}`);
@@ -380,7 +354,7 @@ export function startForm(options = {}) {
     renderHours();
     changed();
   });
-  q("#download").addEventListener("click", download);
+  q("#download")?.addEventListener("click", download);
   for (const link of qa(".stepper a")) {
     link.addEventListener("click", (event) => {
       // The address's #add keeps this view open, so scroll instead of following the link.
@@ -389,5 +363,6 @@ export function startForm(options = {}) {
     });
   }
   q("#form").addEventListener("submit", (event) => event.preventDefault());
-  renderAll();
+  // A new account has no saved draft yet: save the first one straight away.
+  renderAll({ save: !options.draft });
 }

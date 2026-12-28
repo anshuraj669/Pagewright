@@ -4,3 +4,6 @@ tools/e2e/llm-requests.jsonl
 .DS_Store
 .
 SUBMISSION.md
+
+# Wrangler local state (local KV storage for npm run serve)
+.wrangler/

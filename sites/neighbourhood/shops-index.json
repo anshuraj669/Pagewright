@@ -8,7 +8,7 @@
   "shops": [
     {
       "id": "corner-cafe",
-      "link": "http://localhost:8200/?shop=corner-cafe",
+      "link": "http://localhost:8200/s/corner-cafe/",
       "data": "http://localhost:8200/shops/corner-cafe/business.json",
       "business": {
         "version": 1,
@@ -198,13 +198,14 @@
           "note": "We reply to every booking request within a day to confirm."
         },
         "theme": {
-          "primary": "#8a4b2a"
+          "primary": "#8a4b2a",
+          "style": "market"
         }
       }
     },
     {
       "id": "corner-keys",
-      "link": "http://localhost:8200/?shop=corner-keys",
+      "link": "http://localhost:8200/s/corner-keys/",
       "data": "http://localhost:8200/shops/corner-keys/business.json",
       "business": {
         "version": 1,
@@ -395,13 +396,14 @@
           "note": "Send us a WhatsApp and Dev will reply with a time that works."
         },
         "theme": {
-          "primary": "#2d5b8a"
+          "primary": "#2d5b8a",
+          "style": "workshop"
         }
       }
     },
     {
       "id": "late-pharmacy",
-      "link": "http://localhost:8200/?shop=late-pharmacy",
+      "link": "http://localhost:8200/s/late-pharmacy/",
       "data": "http://localhost:8200/shops/late-pharmacy/business.json",
       "business": {
         "version": 1,
@@ -586,7 +588,8 @@
           "note": "Phone us to book a vaccination or health check. Walk-ins are welcome too."
         },
         "theme": {
-          "primary": "#1f6e64"
+          "primary": "#1f6e64",
+          "style": "clinic"
         }
       }
     }

@@ -1,18 +1,21 @@
 # Shop Kit
 
-**Every local shop on one page: what's open, what each one offers and how to book, with
-an assistant that answers from the owners' own details. Shop owners add themselves with
-one form.**
+**Like WordPress, but for the shops on your street: an owner creates an account, picks a
+design, fills in what customers ask about and presses Publish. Their shop gets its own
+website, live at once, with its own AI assistant that answers from the owner's words, and
+a place in the neighbourhood's directory.**
 
 An entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/),
 conforming to the [MVP Specification, Profile 0.3](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
 
-**Live:** https://shopkit-millbrook.pages.dev, one site, one page.
+**Live:** https://shopkit-millbrook.pages.dev
 
 | | |
 | --- | --- |
-| **The Millbrook page**: find a shop, open its details, book, or add your own shop | `sites/neighbourhood/` |
-| **webmcp-agentify**: the reusable WebMCP → open agentic web adapter, and Agentify Studio | `packages/webmcp-agentify/` |
+| **The Millbrook directory**: find a shop, see what's open, book, or create your shop's website | `/` |
+| **Each shop's own website**, in its owner's design, with its own assistant | `/s/<shop>/`, such as `/s/corner-cafe/` |
+| **The owners' dashboard**: sign up, design, edit, preview, publish | `/dashboard/` |
+| **webmcp-agentify**: the reusable WebMCP → open agentic web adapter | `packages/webmcp-agentify/` |
 | **Scripted-model e2e harness**: test any agentic site with no API key | `tools/e2e/` |
 
 Millbrook and its shops are made up. Every name, address and number in the demo is fictional.
@@ -21,75 +24,116 @@ Millbrook and its shops are made up. Every name, address and number in the demo 
 
 Most small shops have no website worth the name, let alone an assistant. What they have
 is facts that change: opening hours, a lunch break, a holiday closure, today's soup, what
-a key copy costs. Residents ask the same questions every day: *who's open now?*, *where
-can I get a vegan lunch?*, *is a pharmacy open late tonight?* The answers exist, scattered
-over a dozen shop doors and social media posts.
+a key copy costs. Building a website means paying someone, or wrestling a general-purpose
+site builder that knows nothing about opening hours or bookings. Residents meanwhile ask
+the same questions every day: *who's open now?*, *where can I get a vegan lunch?*, *is a
+pharmacy open late tonight?*
 
 ## The idea
 
-**One page for the whole neighbourhood, built from each owner's own details.**
+**A website platform made for local shops, where every site is an open agentic website.**
 
-- **Find a shop.** The page lists every shop that joined, open ones first. A search box
-  in plain words ("vegan lunch", "car key"), quick buttons ("Open now", "Open after 10pm",
-  "Vegan", "Step-free", "Can book"…), the kind of shop, and another day and time filter it.
-  None of this needs AI. Opening times are worked out by code in the neighbourhood's
-  time zone, with lunch breaks, late nights past midnight and holiday closures.
-- **Every shop's details open inside its card**, on the same page: about, the week's
-  hours, everything it offers with prices, the owner's answers to common questions,
-  contact, and a booking form. A booking is a prepared message: it opens in the
-  resident's own email or WhatsApp, or gives the number to call. Nothing is sent or stored.
-  A shop's link (`?shop=corner-cafe`) opens the page with that shop open.
-- **Ask the helper.** The assistant beside the list finds shops with the same code and
-  shows the same result on the page, answers about one shop from its owner's details,
-  opens its card, and fills in its booking form for the resident to send.
-- **Add your shop.** An owner fills in one form on the same page. The preview draws their
-  shop exactly as it will appear in the list. "Download business.json" gives the file the
-  organiser adds to the site; the form sends nothing anywhere.
-- **Joining is checked.** The organiser lists the shop in `neighbourhood.members.json`.
-  The build checks each shop's `business.json` with the same checker the form uses. A
-  shop that fails is not listed: the page shows it as "waiting to join", with every
-  reason, so the owner can fix it.
+- **Create your website.** In the dashboard an owner signs up with the shop's name, an
+  email and a password, then:
+  - **picks a design**: Market (warm, striped awning: cafés and food), Boutique (calm,
+    elegant: shops and salons), Clinic (clean, reassuring: health and services) or
+    Workshop (bold and dark: repairs and trades), and their own colour;
+  - **fills in the shop**: about, opening hours with breaks, late nights and closures, what
+    it offers with prices and tags, answers to common questions, contact, and bookings;
+  - **watches the preview**, the real website with the draft's details, in a desktop or
+    phone frame. The draft is saved to the account as they type, and every field is
+    checked with the same `checkBusiness()` the server uses;
+  - **presses Publish.** The website goes live at `/s/<web name>/` straight away. Publishing
+    again updates it; "Take my website offline" removes it.
+- **Each shop's website** shows the opening status worked out in the shop's own time zone,
+  the menu or price list with its own search and tag filters, the week's hours with today
+  highlighted, how to visit, a booking form, and the owner's answers, all with scroll
+  animations in the chosen design. A booking is a prepared message: it opens in the
+  visitor's own email or WhatsApp, or gives the number to call. Nothing is sent or stored.
+- **Each website has its own assistant.** Publishing makes the shop's own agent network,
+  manifest and discovery files from its details. Visitors ask it about hours, prices and
+  questions, and it fills in the website's booking form for them to send.
+- **The neighbourhood directory** lists every shop: the built-in demo shops and every
+  published website, open ones first. It has a plain-words search, quick filters ("Open
+  now", "Open after 10pm", "Vegan", "Step-free", "Can book"…), kinds of shop and another day
+  and time, plus an assistant that searches all shops and books on the page. Each shop links
+  to its website.
 
 ## What's in the demo
 
-| Shop | What it shows |
-| --- | --- |
-| **Corner Café** | vegan options, cake orders, booking by email |
-| **Corner Keys** | a lunch break, a Christmas break, while-you-wait jobs, booking by WhatsApp |
-| **Millbrook Late Pharmacy** | open until midnight, until 2am at weekends; closed Christmas Day; booking by phone; the assistant is told never to give medical advice |
-| **Bob's Bikes** | 7 mistakes in its `business.json` (its `README.md` lists them), so the build refuses it |
+| Shop | Design | What it shows |
+| --- | --- | --- |
+| **Corner Café** (`/s/corner-cafe/`) | Market | vegan options, cake orders, booking by email |
+| **Corner Keys** (`/s/corner-keys/`) | Workshop | a lunch break, a Christmas break, while-you-wait jobs, booking by WhatsApp |
+| **Millbrook Late Pharmacy** (`/s/late-pharmacy/`) | Clinic | open until midnight, until 2am at weekends; booking by phone; its assistant never gives medical advice |
+| **Bob's Bikes** | | 7 mistakes in its `business.json`, so the directory shows it as "waiting to join", with every reason |
 
-The three shops' `business.json` files are exactly what the form makes: a test runs each
-one through the form and back.
+Create an account in the dashboard to make a fourth, in the Boutique design or any other.
 
-## The open agentic website
+## The open agentic websites
 
-The page is an open agentic website (MVP Profile 0.3): it publishes one agent network,
-`millbrook_helper`, that runs in the resident's browser on the resident's chosen model and
-key. Its abilities are the page's eight WebMCP tools:
+Every site here is an open agentic website (MVP Profile 0.3), running in the visitor's
+browser on the visitor's chosen model and key.
+
+**Each shop website** publishes its own network, `<web_name>` (such as `corner_cafe`),
+with the page's WebMCP tools:
 
 | Tool | Effect | What it does |
 | --- | --- | --- |
-| `find_shops` | read | the filters above, with each shop's matches, status and link |
-| `get_shop_details` | read | one shop's hours, closures, contact, booking and FAQ list |
-| `check_opening` | read | one shop, now or at a date and time |
-| `search_offerings` | read | one shop's items and prices |
-| `get_answers` | read | one shop's owner answers |
-| `show_on_page` | write | sets the page's filters to match |
-| `open_shop` | write | opens a shop's details on the page |
-| `prepare_booking` | write | fills in a shop's booking form; sends nothing |
+| `get_shop_info` | read | name, kind, address, contact, today's status and local time, the page link |
+| `check_opening` | read | open now, or at a date and time |
+| `search_offerings` | read | items and prices, by words or tag |
+| `get_answers` | read | the owner's answers to a question |
+| `prepare_booking` | write | fills in the website's booking form; sends nothing (shops that take bookings) |
 
-**Other sites can call it.** Its action bridge shares the five reads with any site, so
-another site's assistant can ask "what's open in Millbrook?" after its own visitor agrees.
-`shops-index.json` and each `shops/<id>/business.json` are public with CORS too, so any
-agent can read the shops directly.
+The server makes the shop's `agent-manifest.json`, `<network>.network.json` (parsed from
+its HOCON with the reference runtime's parser), `links.json`, `agent-mcp.json`, the
+`.well-known` discovery files and the bridge manifest from its published details. A test
+runs the reference `build_network.mjs` on the demo shops and checks it accepts them and
+writes byte-for-byte the files the server serves. Owner text only ever goes into JSON
+values, never into the network's structure. Each website's action bridge shares the four
+reads with any other site.
+
+**The directory** publishes `millbrook_helper`, with eight tools: `find_shops`,
+`get_shop_details`, `check_opening`, `search_offerings`, `get_answers` (reads, shared
+with other sites through its bridge), and `show_on_page`, `open_shop`, `prepare_booking`
+(writes that change only what the page shows).
+
+## How it works
+
+```
+browser ──► /                 the directory (static) ─── GET /api/shops ──┐
+        ──► /dashboard/       the owners' editor (static) ── /api/* ──────┤
+        ──► /s/<id>/...       a shop's website: one static template,      │
+                              plus business.json and agent files made     │
+                              by functions/s/ from the published details  │
+                                                                           ▼
+            Cloudflare Pages Functions (functions/api, functions/s) ──► KV "SHOPKIT"
+              user:<email>  salted PBKDF2-SHA-256 password hash, the shop's id
+              session:<token> expires after 14 days
+              shop:<id>     the dashboard's draft
+              pub:<id>      the published business.json
+```
+
+- **Accounts and sessions** (`packages/shop-kit/server/auth.js`): passwords are hashed
+  with PBKDF2-SHA-256, 100,000 rounds and a random salt per account; a session is a random
+  256-bit token in an `HttpOnly; Secure; SameSite=Lax` cookie with the `__Host-` prefix.
+  A wrong email and a wrong password get the same message.
+- **The API** (`packages/shop-kit/server/api.js`) accepts only JSON from the same site
+  (checked by `Origin` and content type), caps request size, and limits sign-ups and log-ins
+  per IP address. A draft is always saved under the owner's own web name, and publishing
+  runs `checkBusiness()` first.
+- **Shop websites** (`packages/shop-kit/server/shop-pages.js`) serve the template with the
+  page's Content-Security-Policy (`script-src 'self'`), the agent files with CORS for other
+  agents, and the draft only to its signed-in owner, for the preview.
 
 ## The reusable pieces
 
-- **Shop Kit** (`packages/shop-kit/`): the `business.json` format and its checker,
-  `checkBusiness()`, shared by the form, the page and the build; opening hours
-  (`hours.js`), search (`search.js`), serverless booking messages (`booking.js`), one
-  shop's read tools (`shared-tools.js`) and the form's data model (`draft.js`).
+- **Shop Kit** (`packages/shop-kit/`): the `business.json` format and `checkBusiness()`,
+  opening hours (`hours.js`), search (`search.js`), serverless booking messages
+  (`booking.js`), a shop's read tools (`shared-tools.js`), the editor's data model
+  (`draft.js`), the shop website template with its four designs (`site/`), and the server
+  (`server/`).
 - **webmcp-agentify** (`packages/webmcp-agentify/`): write a page's abilities once, as
   standard [WebMCP](https://github.com/webmachinelearning/webmcp) tools
   (`document.modelContext.registerTool()`), and get both a browser agent's tools and a
@@ -98,124 +142,128 @@ agent can read the shops directly.
   ```js
   // site-actions.js: the whole file
   import { agentify } from "./lib/webmcp-agentify/webmcp-agentify.js";
-  import "./js/helper.js";               // registers the page's WebMCP tools
+  import "./js/app.js";                  // registers the page's WebMCP tools
   export const registerActions = agentify();
   ```
 
   WebMCP annotations become the spec's effects (`readOnlyHint` → read, `consequentialHint`
-  → irreversible, otherwise write; no hints → irreversible, to fail safe). The same
-  definitions are shared with other sites through the action bridge, reads only. See
+  → irreversible, otherwise write; no hints → irreversible, to fail safe). See
   [`packages/webmcp-agentify/README.md`](packages/webmcp-agentify/README.md).
 - **The scripted model** (`tools/e2e/scripted-llm.mjs`): an OpenAI-compatible stand-in
   that follows a fixed script and logs where every key went, so browser tests of agentic
   sites need no API key.
-- **Wrenford examples** (`examples/`): the project's first demo of the adapter, a renters'
-  guide that rearranges itself around the visitor, and a library site that calls it.
+- **Wrenford examples** (`examples/`): the project's first demo of the adapter.
 
 ## How it meets the specification
 
 | Requirement | Where |
 | --- | --- |
-| Public conforming `.json` agent network | `millbrook_helper.network.json` (Neuro SAN HOCON data model, built from `.hocon` with the reference parser) and `agent-manifest.json`, served with `Access-Control-Allow-Origin: *` (`_headers`) |
+| Public conforming `.json` agent network | each shop's `/s/<id>/<network>.network.json` and `agent-manifest.json`, and the directory's `millbrook_helper.network.json`; Neuro SAN HOCON data model, parsed by the reference parser; served with `Access-Control-Allow-Origin: *` |
 | Runtime that runs it in the browser | `runtime/`: the reference agentify-website runtime (nsDeploy-based), unmodified |
-| Interface to interact | the chat beside the list, **and** the page itself: filters, shop details, booking forms, the "Add your shop" form |
-| Interface to configure LLM and keys (BYOK) | ⚙ AI model settings in the chat: Otari (default, `alibaba/qwen3.8-flash`), OpenRouter, OpenAI, any OpenAI-compatible router |
-| Interacts with the website | the eight WebMCP tools above, as `website_*` actions |
-| Is called by other agentic websites | the action bridge shares the five reads with any site (`callerOrigins: ["*"]`); the calling site's runtime asks its visitor first |
+| Interface to interact | the chat on every website and on the directory, **and** the pages themselves |
+| Interface to configure LLM and keys (BYOK) | ⚙ AI model settings in each chat: Otari (default, `alibaba/qwen3.8-flash`), OpenRouter, OpenAI, any OpenAI-compatible router |
+| Interacts with the website | the WebMCP tools above, as `website_*` actions |
+| Is called by other agentic websites | every site's action bridge shares its reads with any site (`callerOrigins: ["*"]`); the calling site's runtime asks its visitor first |
 | §3.1 validate, bound, report outcomes | the runtime's validator and limits; tools refuse with `{ok:false, reason}` and change nothing |
-| §4 credential handling | the key stays in the browser and goes only to the chosen router. Verified in the browser test: no request carried it anywhere else, and the page contacted no other site |
-
-Everything lives on one site by design, so the page's assistant calls no other site and
-needs no consent cards: nothing it does leaves the page except the model call the resident
-set up.
+| §4 credential handling | the visitor's key stays in the browser and goes only to the chosen router. Verified in the browser tests for the directory and a shop website: no request carried it anywhere else, and no other site was contacted |
 
 ## Run it locally
 
-Needs Node.js 22+. Nothing to install to build and run.
+Needs Node.js 22+.
 
 ```shell
-npm run build               # the neighbourhood site (join check included) and the examples
-npm run serve               # http://localhost:8200/
+npm install                 # wrangler (the local Cloudflare server) and playwright-core
+npm run build               # the directory, the dashboard, the shop template, the examples
+npm run serve               # http://localhost:8200/, with the API and local KV storage
 ```
 
-The page, its filters, shop details, bookings and the form all work without an AI key.
-For the assistant, expand **⚙ AI model settings** and paste an [Otari](https://otari.ai)
-key, or use **Connect with Otari / OpenRouter**. Use a key with a low spending limit; on
-localhost the runtime also keeps it in a cookie. Afterwards select **Delete setup** and
-close the tab.
+Open http://localhost:8200/dashboard/ to create a shop's website. Local accounts and shops
+are kept in `.wrangler/` (ignored by git); `npm run serve` turns off the sign-up and log-in
+rate limits so the tests can sign up many times. `npm run serve:static` serves the
+directory without the server: the built-in shops still work, without the dashboard.
 
-Try: *"Where can I get a vegan lunch that's open now?"* · *"Is there a pharmacy open late
-tonight?"* · *"Book a table for 2 at Corner Café on Saturday at 11:00 for Ana"*
+Every page works without an AI key. For an assistant, expand **⚙ AI model settings** (or
+select **Set up the assistant**) and paste an [Otari](https://otari.ai) key, or use
+**Connect with Otari / OpenRouter**. Use a key with a low spending limit.
 
-`?now=2027-01-02T11:00:00Z` fixes the page's clock, for demos and tests.
+Try on the directory: *"Where can I get a vegan lunch that's open now?"* · *"Book a table
+for 2 at Corner Café on Saturday at 11:00 for Ana"*. On `/s/corner-cafe/`: *"Do you have
+anything vegan?"*
+
+`?now=2027-01-02T11:00:00Z` fixes the directory's clock, for demos and tests.
 
 ## Test
 
 ```shell
-npm test                    # 61 tests, run against the real runtime
-npm run check               # the reference build_network.mjs checks and the join check, without writing
+npm test                    # 77 tests: the kit, the server (in-memory KV), the agent files
+                            # against build_network.mjs, the directory, the adapter
+npm run check               # the reference build_network.mjs checks, without writing
 ```
 
-Browser tests (no API key: the scripted model stands in for the resident's provider):
+Browser tests (no API key: the scripted model stands in for the visitor's provider):
 
 ```shell
-npm install                 # playwright-core (dev only)
-npm run serve &             # the site on :8200
+npm run serve &             # the site and server on :8200
 npm run scripted-llm &      # OpenAI-compatible scripted model on :8297
 export CHROME_PATH=/usr/bin/google-chrome
-npm run e2e:find            # 35 checks: filters, quick buttons, shop details and booking on the page
-npm run e2e:add             # 19 checks: the form, its preview, the downloaded business.json
-npm run e2e:assistant       # 18 checks: find, show, book on the page; no other site; the key
+npm run e2e:find            # the directory: filters, quick buttons, details and booking
+npm run e2e:dashboard       # sign up, design, preview, publish, live site, listed, log in, offline
+npm run e2e:assistant       # the directory's assistant: find, show, book; the key
+npm run e2e:shop-site       # a shop website and its own assistant: answers, booking; the key
 ```
 
-`SITE_URL=https://shopkit-millbrook.pages.dev/` runs `e2e:find` and `e2e:add` against the
-deployed site, under its real Content-Security-Policy. `npm run e2e:example` tests the
+`SITE_URL=https://shopkit-millbrook.pages.dev/` runs every browser test against the
+deployed site, under its real Content-Security-Policy. `e2e:dashboard` creates a test
+account there and takes its shop offline at the end. For `e2e:assistant` and
+`e2e:shop-site`, Chrome blocks the public site from reaching the scripted model on
+127.0.0.1; for the test browser only, allow it with
+`CHROME_ARGS="--disable-features=LocalNetworkAccessChecks,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults,BlockInsecurePrivateNetworkRequests"`. `npm run e2e:example` tests the
 Wrenford examples.
-
-## Add a shop
-
-1. The owner fills in "Add your shop" on the page and downloads `business.json`.
-2. Save it as `sites/neighbourhood/shops/<web name>/business.json`, and add the web name to
-   `shops` in `sites/neighbourhood/neighbourhood.members.json`.
-3. `npm run build`. The build lists the shop, or says exactly what is wrong with it.
 
 ## Deploy
 
-One Cloudflare Pages project serves the whole site: it is free, uses HTTPS and honours the
-generated `_headers`. The demo is deployed this way.
+One Cloudflare Pages project serves everything, with Pages Functions and one KV namespace.
 
-1. Put the site's address in `sites.config.json` → `public` → `neighbourhood`.
-2. `npm run build:public`. Shop links in `shops-index.json` are built from that address.
-3. `npx wrangler pages deploy sites/neighbourhood --project-name <project> --branch main`,
-   or upload the folder in the dashboard.
+1. `npx wrangler kv namespace create SHOPKIT` and note its id.
+2. Put the site's address in `sites.config.json` → `public` → `neighbourhood`, and your
+   project name and KV id in `wrangler.toml` (it holds the demo's).
+3. `npm run build:public`, then `npx wrangler pages deploy --branch main` from the
+   repository root (it uploads `sites/neighbourhood/` and `functions/`).
 4. `npm run build` to go back to the local build.
+
+## Built-in shops
+
+The demo shops are files: `sites/neighbourhood/shops/<web name>/business.json`, listed in
+`neighbourhood.members.json`. The build checks each with `checkBusiness()`, and lists it or
+says exactly what is wrong. Their websites are served at `/s/<web name>/` like any other.
 
 ## Layout
 
 ```
-packages/neighbourhood/     the page (site/: index.html, styles, js/ for the list, details,
-                            form and tools, site.js, bridge/), its agent files
-                            (agent-files.js), make-neighbourhood.mjs, tests
-packages/shop-kit/          business.json, hours, search, booking, one shop's tools, the
-                            form's draft model (js/), tests
+functions/                  Cloudflare Pages Functions: api/ and s/ (one line each)
+packages/shop-kit/          js/: business.json, hours, search, booking, tools, the draft model
+                            site/: the shop website template and its four designs
+                            server/: accounts, the API, shop websites, agent files; tests
+packages/neighbourhood/     site/: the directory, the dashboard (dashboard/), the editor
+                            (js/form.js); its agent files; make-neighbourhood.mjs; tests
 packages/webmcp-agentify/   the adapter (polyfill, converter, codegen), Agentify Studio, tests
-sites/neighbourhood/        the site: neighbourhood.members.json and shops/<id>/business.json
-                            are the organiser's and owners'; the rest is built
+sites/neighbourhood/        the built site: neighbourhood.members.json and shops/ are the
+                            organiser's; the rest is built
 examples/                   the Wrenford sites (scripts/build.mjs builds them)
 tools/e2e/                  the scripted model and the Playwright browser tests
 vendor/agentify-website/    the challenge's reference skill and runtime, unmodified (Apache-2.0)
 ```
 
-Edit `neighbourhood.members.json`, the shops' `business.json` files and the files under
-`packages/`. Each build script lists what it generates at its top; never edit generated files.
-
 ## Limits
 
+- **Anyone can create a website**, as on any open platform: there is no moderation, email
+  check or password reset yet. Sign-ups and log-ins are rate-limited per IP address. A
+  forgotten password needs the operator, who can delete `user:<email>` in KV.
+- KV is eventually consistent: a change can take up to a minute to show everywhere.
 - The runtime runs `write` actions without a dialog, a known gap of the reference runtime.
-  Here the writes only change what the page shows and fill in a form, and the resident sees both.
+  Here the writes only change what the page shows and fill in a form, and the visitor sees both.
 - A booking is a prepared message, not a reservation: the shop replies to confirm it.
-- Opening times assume one time zone per neighbourhood; the build refuses a shop in another one.
-- Joining is by the organiser: the form gives the owner a file to send, not a live listing.
+- The directory works out times in one time zone, the neighbourhood's.
 - The browser tests use a scripted model, so they prove the wiring and key handling, not
   how well a given real model follows the instructions.
 - WebMCP is experimental; the polyfill follows Chrome's documentation as of November 2026.

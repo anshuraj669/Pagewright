@@ -25,7 +25,7 @@ export function emptyDraft({ timezone = "Europe/London", locale = "en-GB" } = {}
   const day = (open, close) => ({ closed: false, ranges: [{ open, close }] });
   return {
     name: "", id: "", idEdited: false, kind: "", tagline: "", about: "",
-    address: "", area: "", timezone, currency: guessCurrency(locale), locale, color: "#2f6b4f",
+    address: "", area: "", timezone, currency: guessCurrency(locale), locale, color: "#2f6b4f", style: "market",
     hours: {
       mon: day("09:00", "17:30"), tue: day("09:00", "17:30"), wed: day("09:00", "17:30"),
       thu: day("09:00", "17:30"), fri: day("09:00", "17:30"), sat: day("10:00", "16:00"),
@@ -179,7 +179,10 @@ export function draftToBusiness(draft) {
     if (trim(draft.booking.note)) booking.note = trim(draft.booking.note);
     business.booking = booking;
   }
-  if (/^#[0-9a-f]{6}$/i.test(draft.color)) business.theme = { primary: draft.color.toLowerCase() };
+  const theme = {};
+  if (/^#[0-9a-f]{6}$/i.test(draft.color)) theme.primary = draft.color.toLowerCase();
+  if (draft.style) theme.style = draft.style;
+  if (Object.keys(theme).length) business.theme = theme;
   return { business, rowOf };
 }
 
@@ -198,7 +201,7 @@ export function businessToDraft(business, env = {}) {
     kind: b.kind ?? "", tagline: b.tagline ?? "", about: b.about ?? "",
     address: b.address ?? "", area: b.area ?? "", timezone: b.timezone ?? draft.timezone,
     currency: b.currency ?? draft.currency, locale: b.locale ?? draft.locale,
-    color: b.theme?.primary ?? draft.color,
+    color: b.theme?.primary ?? draft.color, style: b.theme?.style ?? draft.style,
   });
   for (const day of DAYS) {
     const ranges = b.hours?.[day] ?? [];

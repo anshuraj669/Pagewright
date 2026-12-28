@@ -1,0 +1,235 @@
+// The owners' dashboard: create an account or log in, edit the shop with the same form
+// and checks as everywhere else, pick a design, watch the website preview, and publish.
+// Talks to /api/ (packages/shop-kit/server/api.js); the draft is saved to the account as
+// the owner types.
+import { THEMES } from "../kit/business.js";
+import { celebrate, checkAll, startForm } from "../js/form.js";
+import { el } from "../js/details.js";
+
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+const MOCK_NAME = { market: "Café", boutique: "Atelier", clinic: "Pharmacy", workshop: "REPAIRS" };
+
+/** Call the API; resolves to {ok, status, body}. */
+async function api(path, { method = "GET", body } = {}) {
+  const response = await fetch(new URL(`../api/${path}`, import.meta.url), {
+    method,
+    credentials: "same-origin",
+    headers: body === undefined ? {} : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  let data = {};
+  try {
+    data = await response.json();
+  } catch {}
+  return { ok: response.ok, status: response.status, body: data };
+}
+
+// --- signed out -------------------------------------------------------------------
+
+function showAuth(which = location.hash === "#login" ? "login" : "signup") {
+  $("#editor-view").hidden = true;
+  $("#auth-view").hidden = false;
+  $("#logout").hidden = true;
+  const login = which === "login";
+  $("#tab-login").setAttribute("aria-selected", String(login));
+  $("#tab-signup").setAttribute("aria-selected", String(!login));
+  $("#login-form").hidden = !login;
+  $("#signup-form").hidden = login;
+  $("#auth-error").textContent = "";
+}
+
+async function submitAuth(event, path) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const values = Object.fromEntries(new FormData(form));
+  const button = form.querySelector("button[type=submit]");
+  button.disabled = true;
+  form.querySelectorAll("[aria-invalid]").forEach((n) => n.removeAttribute("aria-invalid"));
+  const result = await api(path, { method: "POST", body: values });
+  button.disabled = false;
+  if (!result.ok) {
+    $("#auth-error").textContent = result.body.error ?? "That did not work. Try again.";
+    if (result.body.field) form.querySelector(`[name="${result.body.field}"]`)?.setAttribute("aria-invalid", "true");
+    return;
+  }
+  await openEditor();
+}
+
+// --- signed in --------------------------------------------------------------------
+
+let shop = null;
+let saveTimer = null;
+let frameTimer = null;
+let pendingSave = null;
+
+function setSaveState(text, saving = false) {
+  const state = $("#save-state");
+  state.textContent = text;
+  state.classList.toggle("saving", saving);
+}
+
+/** Keep a change: the latest draft is sent once the owner pauses typing. */
+function queueSave(draft) {
+  setSaveState("Saving…", true);
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { pendingSave = saveNow(draft); }, 700);
+}
+
+async function saveNow(draft) {
+  const result = await api("shop/draft", { method: "PUT", body: { draft } });
+  if (result.status === 401) return showAuth("login");
+  setSaveState(result.ok ? "All changes saved" : `Not saved: ${result.body.error ?? "try again"}`);
+  if (result.ok) reloadPreview();
+  return result.ok;
+}
+
+/** Wait for any queued save, so publishing uses the latest draft. */
+async function flushSave() {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    const draft = window.__shopkitDraft;
+    if (draft) pendingSave = saveNow(draft);
+  }
+  return pendingSave ? pendingSave : true;
+}
+
+function reloadPreview() {
+  clearTimeout(frameTimer);
+  frameTimer = setTimeout(() => {
+    const frame = $("#site-frame");
+    frame.classList.add("loading");
+    frame.src = `../s/${shop.id}/?preview=1&t=${Date.now()}`;
+  }, 250);
+}
+
+function showPublished(published, publishedAt) {
+  shop.published = published;
+  const state = $("#site-state");
+  state.textContent = published ? "Live" : "Draft: not published yet";
+  state.classList.toggle("live", published);
+  $("#view-site").hidden = !published;
+  $("#unpublish").hidden = !published;
+  $("#publish").textContent = published ? "Publish my changes" : "Publish my website";
+  $("#publish-top").textContent = published ? "Publish changes" : "Publish";
+  $("#site-link").textContent = published ? new URL(shop.link, location.origin).href : "";
+  if (publishedAt) state.title = `Published ${new Date(publishedAt).toLocaleString()}`;
+}
+
+async function publish() {
+  if (!checkAll()) {
+    $("#publish-result").replaceChildren(el("p", { class: "error", text: "Fix the things listed above, then publish." }));
+    return;
+  }
+  $("#publish").disabled = true;
+  $("#publish-top").disabled = true;
+  await flushSave();
+  const result = await api("shop/publish", { method: "POST", body: {} });
+  $("#publish").disabled = false;
+  $("#publish-top").disabled = false;
+  if (!result.ok) {
+    $("#publish-result").replaceChildren(el("p", { class: "error", text: result.body.error ?? "Publishing did not work. Try again." }),
+      result.body.errors ? el("ul", { class: "problem-list" }, ...result.body.errors.slice(0, 8).map((e) => el("li", { text: e.message }))) : "");
+    return;
+  }
+  showPublished(true, result.body.publishedAt);
+  const link = new URL(result.body.link, location.origin).href;
+  $("#publish-result").replaceChildren(el("div", { class: "publish-ok" },
+    el("p", {}, el("strong", { text: "Your website is live! " }), "It is listed with the neighbourhood's shops, and its assistant is ready."),
+    el("p", {}, el("a", { href: link, target: "_blank", rel: "noopener", text: link }))));
+  $("#publish-box").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  celebrate();
+}
+
+async function unpublish() {
+  if (!confirm("Take your website offline? Visitors will no longer see it, and it leaves the neighbourhood list. Your details stay here.")) return;
+  const result = await api("shop/unpublish", { method: "POST", body: {} });
+  if (result.ok) {
+    showPublished(false);
+    $("#publish-result").replaceChildren(el("p", { class: "hint", text: "Your website is offline. Publish again whenever you like." }));
+  }
+}
+
+/** The design picker: one card per theme, each a small picture of that design. */
+function buildThemeCards() {
+  const select = $("#style-select");
+  const mount = $("#theme-cards");
+  const pick = (style) => {
+    select.value = style;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+    for (const card of mount.children) card.setAttribute("aria-checked", String(card.dataset.style === style));
+  };
+  mount.replaceChildren(...Object.entries(THEMES).map(([style, theme]) => el("button", {
+    type: "button", role: "radio", class: "theme-card", "data-style": style, "aria-checked": String(select.value === style),
+    onclick: () => pick(style),
+  },
+  el("span", { class: `mock mock-${style}`, "aria-hidden": "true" },
+    style === "market" ? el("span", { class: "mock-awning" }) : null,
+    style === "clinic" ? el("span", { class: "mock-cross" }) : null,
+    el("b", { text: MOCK_NAME[style] }), el("i"), el("i"), el("em"),
+    style === "workshop" ? el("span", { class: "mock-tape" }) : null),
+  el("strong", { text: theme.label }),
+  el("small", { text: theme.note }))));
+}
+
+async function openEditor() {
+  const me = await api("me");
+  if (!me.ok) return showAuth();
+  shop = me.body.shop;
+  $("#auth-view").hidden = true;
+  $("#editor-view").hidden = false;
+  $("#logout").hidden = false;
+  if (location.hash) history.replaceState(null, "", location.pathname);
+  $("#site-name").textContent = shop.name ?? shop.id;
+  $("#browser-url").textContent = new URL(shop.link, location.origin).href;
+  $("#view-site").href = shop.link.replace(/^\//, "../");
+  $("#site-link").href = shop.link.replace(/^\//, "../");
+  showPublished(shop.published, shop.publishedAt);
+  startForm({
+    draft: shop.draft,
+    id: shop.id,
+    name: shop.name,
+    save: (draft) => {
+      window.__shopkitDraft = draft;
+      queueSave(draft);
+    },
+    onChange: ({ business }) => {
+      $("#site-name").textContent = business.name || shop.name || shop.id;
+    },
+  });
+  buildThemeCards();
+  // A new account's first draft is saved by startForm(), which reloads the preview.
+  if (shop.draft) reloadPreview();
+}
+
+function start() {
+  $("#tab-signup").addEventListener("click", () => showAuth("signup"));
+  $("#tab-login").addEventListener("click", () => showAuth("login"));
+  $("#signup-form").addEventListener("submit", (e) => submitAuth(e, "signup"));
+  $("#login-form").addEventListener("submit", (e) => submitAuth(e, "login"));
+  $("#logout").addEventListener("click", async () => {
+    await flushSave();
+    await api("logout", { method: "POST", body: {} });
+    location.reload();
+  });
+  $("#publish").addEventListener("click", publish);
+  $("#publish-top").addEventListener("click", publish);
+  $("#unpublish").addEventListener("click", unpublish);
+  $("#site-frame").addEventListener("load", (e) => e.currentTarget.classList.remove("loading"));
+  for (const button of $$(".device-toggle button")) {
+    button.addEventListener("click", () => {
+      for (const b of $$(".device-toggle button")) b.setAttribute("aria-pressed", String(b === button));
+      $(".browser").dataset.device = button.dataset.device;
+    });
+  }
+  window.addEventListener("beforeunload", (event) => {
+    if (saveTimer) event.preventDefault();
+  });
+}
+
+start();
+const me = await api("me").catch(() => ({ ok: false, status: 0, body: {} }));
+if (me.ok) await openEditor();
+else if (me.status === 401) showAuth();
+else $("#server-missing").hidden = false;

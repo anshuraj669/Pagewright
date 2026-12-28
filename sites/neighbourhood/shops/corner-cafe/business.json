@@ -52,5 +52,5 @@
     "maxPeople": 8,
     "note": "We reply to every booking request within a day to confirm."
   },
-  "theme": { "primary": "#8a4b2a" }
+  "theme": { "primary": "#8a4b2a", "style": "market" }
 }

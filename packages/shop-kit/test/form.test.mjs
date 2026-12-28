@@ -51,12 +51,23 @@ test("draft: blank rows are dropped, and messages point at the row the owner see
   assert.deepEqual(errors.sort(), ["faqs[2].a", "hours.mon[2]", "offerings[4].price"]);
 });
 
-test("draft: booking and colour are optional", () => {
+test("draft: booking, colour and design are optional", () => {
   const draft = businessToDraft(cafe);
   draft.booking.enabled = false;
   draft.color = "not a colour";
   const { business } = draftToBusiness(draft);
   assert.equal(business.booking, undefined);
-  assert.equal(business.theme, undefined);
+  assert.deepEqual(business.theme, { style: "market" });
   assert.equal(checkBusiness(business).ok, true);
+  draft.style = "";
+  assert.equal(draftToBusiness(draft).business.theme, undefined);
+});
+
+test("draft: the website design round-trips, and an unknown one is refused", () => {
+  const draft = businessToDraft({ ...cafe, theme: { primary: "#123456", style: "workshop" } });
+  assert.equal(draft.style, "workshop");
+  assert.deepEqual(draftToBusiness(draft).business.theme, { primary: "#123456", style: "workshop" });
+  const bad = checkBusiness({ ...cafe, theme: { style: "neon" } });
+  assert.ok(bad.errors.some((e) => e.field === "theme.style"));
+  assert.ok(checkBusiness({ ...cafe, theme: { primary: "red" } }).errors.some((e) => e.field === "theme.primary"));
 });

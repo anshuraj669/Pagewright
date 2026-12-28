@@ -1,0 +1,10 @@
+# Cloudflare Pages: the Millbrook site, its Functions (functions/) and its storage.
+# Deploy from the repository root: npm run build:public && npx wrangler pages deploy --branch main
+name = "shopkit-millbrook"
+pages_build_output_dir = "sites/neighbourhood"
+compatibility_date = "2025-06-01"
+
+# Accounts, drafts and published shops (packages/shop-kit/server/api.js).
+[[kv_namespaces]]
+binding = "SHOPKIT"
+id = "378418b14c28477399ac39fa4b3883ce"

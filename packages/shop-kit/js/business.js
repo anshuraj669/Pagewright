@@ -25,6 +25,15 @@ export const KIND_NOUNS = {
   other: "local business",
 };
 
+/** The designs a shop's own website can use; business.theme.style picks one. */
+export const THEMES = {
+  market: { label: "Market", note: "Warm and friendly, with a striped awning. Good for cafés, bakeries and food." },
+  boutique: { label: "Boutique", note: "Calm and elegant, with big type and lots of space. Good for shops and salons." },
+  clinic: { label: "Clinic", note: "Clean, clear and reassuring. Good for pharmacies, health and services." },
+  workshop: { label: "Workshop", note: "Bold and hands-on, with strong colour. Good for repairs and trades." },
+};
+export const DEFAULT_THEME = "market";
+
 export const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 export const DAY_NAMES = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
 export const BOOKING_CHANNELS = ["email", "whatsapp", "phone"];
@@ -174,6 +183,15 @@ export function checkBusiness(data) {
   if (typeof data.timezone !== "string" || !isZone(data.timezone)) errors.push({ field: "timezone", message: "The time zone must be a place name such as Europe/London or Asia/Kolkata." });
   if (data.currency !== undefined && !isCurrency(data.currency)) errors.push({ field: "currency", message: "The currency must be a 3-letter code such as GBP, EUR or INR." });
   if (data.locale !== undefined && typeof data.locale !== "string") errors.push({ field: "locale", message: "The language must be a code such as en-GB." });
+
+  if (data.theme !== undefined) {
+    const theme = data.theme;
+    if (!theme || typeof theme !== "object" || Array.isArray(theme)) errors.push({ field: "theme", message: "The theme must be an object." });
+    else {
+      if (theme.primary !== undefined && !/^#[0-9a-f]{6}$/i.test(theme.primary)) errors.push({ field: "theme.primary", message: "The colour must be a hex colour such as #2f6b4f." });
+      if (theme.style !== undefined && !Object.hasOwn(THEMES, theme.style)) errors.push({ field: "theme.style", message: `The website design must be one of: ${Object.keys(THEMES).join(", ")}.` });
+    }
+  }
 
   checkHours(errors, data.hours);
 

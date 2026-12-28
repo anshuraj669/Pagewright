@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en" data-theme="market">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop</title>
+  <meta name="description" content="A local shop's own website, made with Shop Kit. Everything on it comes from the owner.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assistant.css">
+  <!-- Agent discovery: this shop's public agent network (Open Agentic Web MVP 0.3). -->
+  <link rel="alternate" type="application/json" href="agent-manifest.json" title="Agent manifest">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the shop's details</a>
+  <p id="preview-banner" class="preview-banner" hidden>Preview: this is how your website looks with your latest changes. Visitors see it only after you publish.</p>
+
+  <nav class="nav" aria-label="This shop">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top"><span id="brand-mark" class="brand-mark" aria-hidden="true"></span><span id="brand-name">Shop</span></a>
+      <ul class="nav-links">
+        <li id="nav-offer"><a href="#offerings">Menu</a></li>
+        <li><a href="#hours">Hours</a></li>
+        <li id="nav-faq"><a href="#faqs">Questions</a></li>
+        <li><a href="#visit">Visit</a></li>
+      </ul>
+      <a id="nav-cta" class="btn btn-solid nav-cta" href="#visit">Contact</a>
+    </div>
+  </nav>
+
+  <header id="top" class="hero">
+    <div class="hero-art" aria-hidden="true"><span class="art a1"></span><span class="art a2"></span><span class="art a3"></span></div>
+    <div class="wrap hero-inner">
+      <p id="shop-kind" class="kind"></p>
+      <h1 id="shop-name">Loading…</h1>
+      <p id="shop-tagline" class="tagline"></p>
+      <p id="open-status" class="status" role="status" data-status="closed"></p>
+      <div id="hero-actions" class="hero-actions"></div>
+    </div>
+    <div class="awning" aria-hidden="true"></div>
+  </header>
+
+  <section class="strip" aria-label="At a glance">
+    <div class="wrap strip-inner">
+      <div class="fact"><span class="fact-label">Today</span><strong id="fact-today"></strong></div>
+      <div class="fact"><span class="fact-label">Find us</span><strong id="fact-address"></strong></div>
+      <div class="fact" id="fact-phone-wrap"><span class="fact-label">Call</span><strong id="fact-phone"></strong></div>
+    </div>
+  </section>
+
+  <main id="main">
+    <section id="about" class="section reveal" aria-labelledby="about-title" hidden>
+      <div class="wrap about-grid">
+        <h2 id="about-title" class="section-title">About us</h2>
+        <div id="about-body" class="about-body"></div>
+      </div>
+    </section>
+
+    <section id="offerings" class="section alt reveal" aria-labelledby="offer-title" hidden>
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="offer-title" class="section-title">Menu</h2>
+          <label class="search"><span class="visually-hidden">Search</span><input id="offer-search" type="search" placeholder="Search, like “vegan”"></label>
+        </div>
+        <div id="offer-tags" class="chips" role="group" aria-label="Filter by tag"></div>
+        <p id="offer-count" class="muted" aria-live="polite"></p>
+        <ul id="offer-list" class="offer-list"></ul>
+      </div>
+    </section>
+
+    <section id="hours" class="section reveal" aria-labelledby="hours-title">
+      <div class="wrap two-col">
+        <div>
+          <h2 id="hours-title" class="section-title">Opening hours</h2>
+          <table class="hours-table"><tbody id="hours-table"></tbody></table>
+          <div id="closures-wrap" class="closures" hidden>
+            <h3>Coming up: closed on</h3>
+            <ul id="closures"></ul>
+          </div>
+        </div>
+        <div id="visit" class="visit-card">
+          <h2 class="section-title">Visit us</h2>
+          <p id="address" class="address"></p>
+          <a id="map-link" class="btn btn-line" href="#" target="_blank" rel="noopener">Open in maps ↗</a>
+          <ul id="contact-list" class="contact-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="booking" class="section alt reveal" aria-labelledby="booking-title" hidden>
+      <div class="wrap narrow">
+        <h2 id="booking-title" class="section-title">Book with us</h2>
+        <div id="booking-body" class="booking-card"></div>
+      </div>
+    </section>
+
+    <section id="faqs" class="section reveal" aria-labelledby="faq-title" hidden>
+      <div class="wrap narrow">
+        <h2 id="faq-title" class="section-title">Questions people ask</h2>
+        <div id="faq-list" class="faq-list"></div>
+      </div>
+    </section>
+
+    <section id="assistant" class="section alt reveal" aria-labelledby="assistant-heading">
+      <div class="wrap narrow">
+        <h2 id="assistant-heading" class="section-title"><span class="spark" aria-hidden="true">✦</span> Ask us anything</h2>
+        <p class="muted">Our assistant answers from our own details: opening times, prices, and what people often ask.<span id="assistant-booking"> It can fill in the booking form for you, too.</span></p>
+        <div class="assistant-card">
+          <div class="assistant-state">
+            <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+            <button type="button" id="assistant-setup" class="btn btn-solid" hidden>Set up the assistant</button>
+          </div>
+          <div id="agent-app">
+            <div data-ns-slot="header"></div>
+            <div data-ns-slot="chat"></div>
+            <details class="agents-drawer"><summary>Agents working for you</summary><div data-ns-slot="agents"></div></details>
+            <div data-ns-slot="settings"></div>
+          </div>
+        </div>
+        <p class="muted small">Your messages and this shop's details go to the AI provider you choose. Nothing is sent to the shop unless you send it yourself.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <div>
+        <p class="foot-name" id="foot-name"></p>
+        <p class="muted small">Every detail on this website is the owner's own, from <a href="business.json">business.json</a>. Made with Shop Kit, open source under Apache-2.0.</p>
+      </div>
+      <div class="foot-links">
+        <a href="../../">← All shops in the neighbourhood</a>
+        <a href="agent-manifest.json">Agent manifest</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

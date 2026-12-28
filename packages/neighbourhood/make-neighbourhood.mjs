@@ -29,7 +29,7 @@ const MEMBERS = path.join(SITE, "neighbourhood.members.json");
 /** The Shop Kit modules the page uses, copied to kit/. */
 const KIT = [["js", "business.js"], ["js", "hours.js"], ["js", "search.js"], ["js", "booking.js"], ["js", "shared-tools.js"], ["js", "draft.js"]];
 /** The page's own files, copied from packages/neighbourhood/site. */
-const OWNED = ["index.html", "404.html", "styles.css", "assistant.css", "favicon.svg", "site.js", "site-actions.js", "js", "bridge"];
+const OWNED = ["index.html", "404.html", "styles.css", "assistant.css", "favicon.svg", "site.js", "site-actions.js", "js", "bridge", "dashboard"];
 
 /** The most reasons to keep for one problem. */
 const MAX_REASONS = 10;
@@ -88,7 +88,7 @@ export function buildIndex(list, read, origin, target) {
       return;
     }
     seen.add(business.id);
-    shops.push({ id: business.id, link: `${base}?shop=${business.id}`, data: `${base}shops/${business.id}/business.json`, business });
+    shops.push({ id: business.id, link: `${base}s/${business.id}/`, data: `${base}shops/${business.id}/business.json`, business });
   });
   return { version: 2, name: list.name, about: list.about, timezone: list.timezone, target, page: base, shops, not_listed: notListed };
 }
@@ -120,6 +120,10 @@ async function copyCode() {
   await rm(path.join(SITE, "lib/webmcp-agentify"), { recursive: true, force: true });
   await mkdir(path.join(SITE, "lib/webmcp-agentify"), { recursive: true });
   await cp(path.join(ROOT, "packages/webmcp-agentify/src"), path.join(SITE, "lib/webmcp-agentify"), { recursive: true });
+  // Every shop's own website: one template, served at /s/<id>/ by functions/s/.
+  await rm(path.join(SITE, "shop-site"), { recursive: true, force: true });
+  await cp(path.join(ROOT, "packages/shop-kit/site"), path.join(SITE, "shop-site"), { recursive: true });
+  await cp(path.join(ROOT, "vendor/agentify-website/templates/bridge/action-bridge.html"), path.join(SITE, "shop-site/bridge/action-bridge.html"));
   await rm(path.join(SITE, "runtime"), { recursive: true, force: true });
   await cp(path.join(ROOT, "vendor/agentify-website/runtime"), path.join(SITE, "runtime"), { recursive: true });
   // Files of the earlier, multi-site layout.

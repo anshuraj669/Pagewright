@@ -175,6 +175,7 @@ select:focus, .chip:focus-visible, button:focus-visible { outline: 3px solid col
 .btn-fill { border-color: transparent; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 82%, #fff), var(--c)); box-shadow: 0 6px 14px color-mix(in srgb, var(--c) 35%, transparent); }
 .btn-fill:hover { background: linear-gradient(135deg, var(--c), color-mix(in srgb, var(--c) 82%, #000)); box-shadow: 0 10px 20px color-mix(in srgb, var(--c) 40%, transparent); }
 .btn-quiet { border-color: var(--line); color: var(--ink); font-weight: 550; }
+.btn-site { border-color: transparent; color: var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); }
 .btn-quiet::before { content: "☎"; color: var(--c); }
 .details-toggle::after { content: ""; width: 0.42rem; height: 0.42rem; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -0.12rem; transition: rotate 0.35s var(--bounce), translate 0.35s; }
 .details-toggle[aria-expanded="true"]::after { rotate: -135deg; translate: 0 0.12rem; }
@@ -436,3 +437,41 @@ button.small { font-size: 0.88rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ---- "Create your website": the theme gallery and the three steps ---- */
+.add-actions a.primary, .add-actions a.file-button { text-decoration: none; }
+.gallery-title { margin: 2.2rem 0 0.9rem; font-size: 1.4rem; }
+.theme-gallery { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.theme-tile { padding: 0.9rem 0.9rem 1.1rem; border-radius: 20px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); transition: translate 0.35s var(--ease), box-shadow 0.35s var(--ease); animation: rise 0.55s var(--ease) both; }
+.theme-tile:nth-child(2) { animation-delay: 0.08s; } .theme-tile:nth-child(3) { animation-delay: 0.16s; } .theme-tile:nth-child(4) { animation-delay: 0.24s; }
+.theme-tile:hover { translate: 0 -6px; box-shadow: var(--shadow-lift); }
+.theme-tile h4 { margin: 0.9rem 0 0.2rem; font-size: 1.1rem; }
+.theme-tile p { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.9rem; }
+.theme-tile a { font-weight: 650; font-size: 0.9rem; }
+.mock { position: relative; height: 9.5rem; overflow: hidden; border-radius: 14px; padding: 2.2rem 1rem 0.8rem; display: grid; align-content: start; gap: 0.4rem; transition: transform 0.5s var(--bounce); }
+.theme-tile:hover .mock { transform: scale(1.03); }
+.mock b { font-size: 1.15rem; line-height: 1.1; }
+.mock i { display: block; height: 0.45rem; border-radius: 999px; width: 70%; opacity: 0.35; background: currentColor; }
+.mock i + i { width: 45%; }
+.mock em { display: block; width: 4.5rem; height: 1.3rem; margin-top: 0.4rem; border-radius: 999px; }
+.mock-market { color: #2b1d14; background: linear-gradient(160deg, #f3dccb, #fff8ee 70%); font-family: Georgia, serif; }
+.mock-market em { background: #8a4b2a; }
+.mock-awning { position: absolute; inset: 0 0 auto; height: 1.2rem; background: repeating-linear-gradient(90deg, #8a4b2a 0 16px, #fff8ee 16px 32px); transform-origin: top; animation: sway 4s ease-in-out infinite; }
+.mock-boutique { color: #141414; background: radial-gradient(12rem 8rem at 85% 10%, rgb(200 107 250 / 0.18), transparent 70%), #faf8f5; font-family: Didot, "Bodoni 72", Georgia, serif; }
+.mock-boutique b { font-size: 1.6rem; font-style: italic; font-weight: 400; }
+.mock-boutique em { border-radius: 2px; background: #141414; }
+.mock-clinic { color: #0f2a33; background: linear-gradient(135deg, #c7e6e1, #f3f8fa 65%); }
+.mock-clinic em { border-radius: 8px; background: #1f6e64; }
+.mock-cross { position: absolute; right: 1rem; top: 1rem; width: 2rem; height: 2rem; opacity: 0.55; animation: drift 9s ease-in-out infinite; }
+.mock-cross::before, .mock-cross::after { content: ""; position: absolute; inset: 35% 0; border-radius: 999px; background: #1f6e64; }
+.mock-cross::after { inset: 0 35%; }
+.mock-workshop { color: #f3f1ea; background: repeating-linear-gradient(-45deg, transparent 0 18px, rgb(255 255 255 / 0.04) 18px 36px), #16181d; font-family: Impact, "Arial Narrow Bold", sans-serif; letter-spacing: 0.04em; }
+.mock-workshop b { font-weight: 400; font-size: 1.4rem; }
+.mock-workshop em { border-radius: 4px; background: #fbbf24; }
+.mock-tape { position: absolute; left: 0; right: 0; bottom: 0; height: 0.7rem; background: repeating-linear-gradient(-45deg, #fbbf24 0 10px, #16181d 10px 20px); background-size: 40px 100%; animation: march 1.6s linear infinite; }
+@keyframes march { to { background-position: 40px 0; } }
+.how { list-style: none; margin: 2.2rem 0 0.5rem; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); counter-reset: none; }
+.how li { position: relative; padding: 1.1rem 1.2rem; border-radius: 18px; background: var(--card); border: 1px dashed #d9cfbd; }
+.how h4 { margin: 0.6rem 0 0.25rem; }
+.how p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+.how-num { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; color: #fff; font-weight: 800; background: linear-gradient(135deg, var(--brand), var(--brand-2)); }

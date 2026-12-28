@@ -96,6 +96,45 @@ function decide(body) {
     return { content: shops.map((s) => `${s.name} (${s.status})${s.matches ? `: ${s.matches.map((m) => `${m.name} ${m.price ?? ""}`.trim()).join(", ")}` : ""}. ${s.link}`).join("\n") };
   }
 
+  if (sys.includes("You are the assistant on the website of ")) {
+    // A Shop Kit shop: on its own page, or called by another site (no booking tool then).
+    const latest = (prefix) => {
+      const all = turn.filter((m) => m.role === "tool");
+      for (let i = all.length - 1; i >= 0; i--) {
+        try {
+          const v = JSON.parse(all[i].content);
+          const inner = v.result ?? v;
+          if (prefix === "info" && inner.open_now) return inner;
+          if (prefix === "items" && Array.isArray(inner.items)) return inner;
+          if (prefix === "booking" && ("summary" in inner || "reason" in inner)) return inner;
+        } catch {}
+      }
+      return null;
+    };
+    if (!called.includes("website_get_shop_info")) return { tool_calls: [{ name: "website_get_shop_info", args: {} }] };
+    const info = latest("info");
+    if (/book/i.test(userText) && tools.includes("website_prepare_booking")) {
+      if (!called.includes("website_prepare_booking")) {
+        // The first Saturday at least 3 days after the shop's local date, which keeps clear
+        // of the demo café's Christmas closure on Saturday 26 December.
+        const [y, m, d] = info.local_time.slice(0, 10).split("-").map(Number);
+        const today = new Date(Date.UTC(y, m - 1, d));
+        let ahead = (6 - today.getUTCDay() + 7) % 7;
+        if (ahead < 3) ahead += 7;
+        const date = new Date(today.getTime() + ahead * 86400000).toISOString().slice(0, 10);
+        return { tool_calls: [{ name: "website_prepare_booking", args: { what: "Table", date, time: "11:00", people: 2, name: "Ana Silva" } }] };
+      }
+      const booking = latest("booking");
+      return { content: booking?.ok ? `Your booking message is ready on the page: ${booking.summary}. Press "Open the email" to send it; ${info.name} replies to confirm.` : `I couldn't prepare that: ${booking?.reason}` };
+    }
+    if (/vegan/i.test(userText) && !called.includes("website_search_offerings")) {
+      return { tool_calls: [{ name: "website_search_offerings", args: { query: "vegan" } }] };
+    }
+    const items = latest("items");
+    const list = items ? ` Vegan options: ${items.items.map((i) => `${i.name} (${i.price})`).join(", ")}.` : "";
+    return { content: `${info.name}: ${info.open_now}.${list} Shop page: ${info.page}` };
+  }
+
   return { content: "I am a scripted test model." };
 }
 

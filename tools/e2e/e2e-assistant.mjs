@@ -25,8 +25,12 @@ const expect = (ok, what) => {
   if (!ok) failures.push(what);
 };
 
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true });
-const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
+// CHROME_ARGS adds Chrome flags: against a deployed site, Chrome blocks the public page from
+// reaching the scripted model on 127.0.0.1 unless local network checks are turned off.
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true, args: (process.env.CHROME_ARGS || "").split(" ").filter(Boolean) });
+// The local scripted model is plain http, which the page's CSP (connect-src https:) rightly
+// blocks; the CSP also blocks waitForFunction. This local test bypasses it.
+const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 }, bypassCSP: true });
 await ctx.addInitScript(([key, llm]) => {
   const now = new Date().toISOString();
   localStorage.setItem("nsweb-byok-profiles-v1", JSON.stringify({ version: 1, selectedId: "t", updatedAt: now, profiles: [{ id: "t", name: "Scripted test model", key, model: "scripted", router: llm, runner: false, updatedAt: now }] }));
@@ -62,7 +66,7 @@ expect(tools === "check_opening,find_shops,get_answers,get_shop_details,open_sho
 // ---------- 2. find shops: the answer and the page agree
 const answer = await ask("Where can I get a vegan lunch that's open now?", /Corner Café/);
 expect(/Corner Café \(Open until 16:00\)/.test(answer) && /Soup of the day £6\.50/.test(answer), `it answers with the café, its status and prices ("${answer.slice(0, 120)}…")`);
-expect(/\?shop=corner-cafe/.test(answer), "with the link that opens the café on this page");
+expect(/\/s\/corner-cafe\//.test(answer), "with the link to the café's own website");
 expect(JSON.stringify(await page.$$eval("#results .shop", (c) => c.map((x) => x.dataset.shop))) === '["corner-cafe"]', "the page lists the same shop");
 expect(new URL(page.url()).searchParams.get("q") === "vegan lunch", "and the search is in the page's address");
 await page.screenshot({ path: `${OUT}/assistant-find.png` });

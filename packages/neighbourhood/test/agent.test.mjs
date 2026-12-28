@@ -90,7 +90,7 @@ test("tools: find_shops gives the facts and each shop's link", () => {
   assert.equal(out.when, "now, Saturday 2 January at 09:00 (Europe/London)");
   assert.equal(out.count, 1);
   const [cafe] = out.shops;
-  assert.deepEqual([cafe.name, cafe.status, cafe.link], ["Corner Café", "Open until 16:00", "http://localhost:8200/?shop=corner-cafe"]);
+  assert.deepEqual([cafe.name, cafe.status, cafe.link], ["Corner Café", "Open until 16:00", "http://localhost:8200/s/corner-cafe/"]);
   assert.deepEqual(cafe.matches.map((m) => `${m.name} ${m.price}`), ["Soup of the day £6.50", "Falafel wrap £7.50"]);
   const none = find.execute({ query: "vegan pharmacy" });
   assert.equal(none.count, 0);
@@ -108,7 +108,7 @@ test("tools: one shop's details, opening, offerings and answers, by name", () =>
   assert.deepEqual([offers.shop, offers.items.map((i) => i.name)], ["Corner Keys", ["Car key copy"]]);
   const answers = tools.get_answers.execute({ shop: "Corner Café", question: "dogs" });
   assert.match(answers.answers[0].answer, /very welcome/);
-  assert.equal(answers.link, "http://localhost:8200/?shop=corner-cafe");
+  assert.equal(answers.link, "http://localhost:8200/s/corner-cafe/");
   const missing = tools.get_shop_details.execute({ shop: "Bob's Bikes" });
   assert.equal(missing.ok, false);
   assert.match(missing.reason, /Listed: Corner Café, Corner Keys, Millbrook Late Pharmacy/);
@@ -120,7 +120,7 @@ test("tools: the writes change only what the page shows", () => {
   const tools = Object.fromEntries(pageTools(page).map((t) => [t.name, t]));
   assert.deepEqual(tools.show_on_page.execute({ query: "vegan", open: "now", kind: "castle", day: "soon" }), { ok: true, shown: 1 });
   assert.deepEqual(page.shown[0], { q: "vegan", open: "now", kind: "", book: false, day: "", time: "" });
-  assert.deepEqual(tools.open_shop.execute({ shop: "Corner Keys" }), { ok: true, opened: "Corner Keys", link: "http://localhost:8200/?shop=corner-keys" });
+  assert.deepEqual(tools.open_shop.execute({ shop: "Corner Keys" }), { ok: true, opened: "Corner Keys", link: "http://localhost:8200/s/corner-keys/" });
   assert.deepEqual(tools.prepare_booking.execute({ shop: "Corner Café", date: "2027-01-02", time: "11:00", people: 2, name: "Ana" }), { ok: true, sent: false });
   assert.deepEqual(page.prepared, [{ id: "corner-cafe", date: "2027-01-02", time: "11:00", people: 2, name: "Ana" }]);
   assert.deepEqual(argsToFilters({ can_book: true, day: "2027-01-03", time: "12:00" }), { q: "", open: "", kind: "", book: true, day: "2027-01-03", time: "12:00" });

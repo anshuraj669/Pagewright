@@ -23,7 +23,7 @@ const find = (query, at = SAT_11) => findShops(index, parseFilters(query), at);
 test("index: the three demo shops are listed and the broken shop is refused, with reasons", () => {
   assert.deepEqual(index.shops.map((s) => s.id), ["corner-cafe", "corner-keys", "late-pharmacy"]);
   assert.equal(index.page, "http://localhost:8200/");
-  assert.equal(index.shops[0].link, "http://localhost:8200/?shop=corner-cafe");
+  assert.equal(index.shops[0].link, "http://localhost:8200/s/corner-cafe/");
   assert.equal(index.shops[0].data, "http://localhost:8200/shops/corner-cafe/business.json");
   assert.equal(index.not_listed.length, 1);
   const [broken] = index.not_listed;
@@ -48,7 +48,7 @@ test("index: another time zone, a wrong folder, a missing file and a double list
   const away = { ...structuredClone(cafe), id: "away-cafe", timezone: "Asia/Kolkata" };
   const read = [{ business: cafe, problems: [] }, { business: away, problems: [] }, { business: cafe, problems: [] }];
   const built = buildIndex({ ...list, shops: ["corner-cafe", "away-cafe", "corner-cafe"] }, read, "https://millbrook.example", "public");
-  assert.deepEqual(built.shops.map((s) => s.link), ["https://millbrook.example/?shop=corner-cafe"]);
+  assert.deepEqual(built.shops.map((s) => s.link), ["https://millbrook.example/s/corner-cafe/"]);
   assert.deepEqual(built.not_listed.map((m) => m.problems[0].problem), ["Another time zone", "Listed twice"]);
   assert.deepEqual((await readShop("nowhere")).problems[0].reasons, ["There is no shops/nowhere/business.json."]);
   assert.equal((await readShop("../etc")).problems[0].problem, "Not a shop folder");

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your shop's website: dashboard</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="dashboard.css">
+  <script type="module" src="dashboard.js"></script>
+</head>
+<body class="dash">
+  <header class="dash-top">
+    <div class="wrap dash-top-inner">
+      <a class="dash-brand" href="./"><span class="dash-logo" aria-hidden="true">◆</span> Shop Kit <span class="dash-sub">dashboard</span></a>
+      <nav class="dash-links" aria-label="Site">
+        <a href="../">← All shops</a>
+        <button type="button" id="logout" class="link" hidden>Log out</button>
+      </nav>
+    </div>
+  </header>
+
+  <p id="server-missing" class="wrap notice" hidden>The dashboard needs the Shop Kit server (Cloudflare Pages Functions with its storage). Start it with <code>npm run serve</code>.</p>
+
+  <!-- Signed out: create an account, or log in -->
+  <main id="auth-view" class="wrap auth" hidden>
+    <section class="auth-pitch">
+      <p class="eyebrow">For shop owners</p>
+      <h1>Your shop's own website, live in minutes</h1>
+      <p class="lede">Pick a design, fill in what customers ask about, and publish. Your website gets its own address, its own AI assistant that answers from your words, and a place in the neighbourhood directory.</p>
+      <ul class="perks">
+        <li><span aria-hidden="true">✓</span> Four designs to choose from</li>
+        <li><span aria-hidden="true">✓</span> Live the moment you publish</li>
+        <li><span aria-hidden="true">✓</span> Change it any time</li>
+      </ul>
+    </section>
+    <section class="auth-card" aria-label="Sign up or log in">
+      <div class="auth-tabs" role="tablist">
+        <button type="button" role="tab" id="tab-signup" aria-selected="true" aria-controls="signup-form">Create your website</button>
+        <button type="button" role="tab" id="tab-login" aria-selected="false" aria-controls="login-form">Log in</button>
+      </div>
+      <form id="signup-form" class="auth-form" novalidate>
+        <label class="field">Your shop's name <input name="shopName" autocomplete="organization" maxlength="80" required></label>
+        <label class="field">Email <input name="email" type="email" autocomplete="email" required></label>
+        <label class="field">Password <span class="hint">At least 10 characters.</span><input name="password" type="password" autocomplete="new-password" minlength="10" required></label>
+        <button type="submit" class="primary">Create my website</button>
+        <p class="hint">There is no email check or password reset in this demo, so keep your password safe.</p>
+      </form>
+      <form id="login-form" class="auth-form" novalidate hidden>
+        <label class="field">Email <input name="email" type="email" autocomplete="email" required></label>
+        <label class="field">Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="primary">Log in</button>
+      </form>
+      <p id="auth-error" class="error" role="alert"></p>
+    </section>
+  </main>
+
+  <!-- Signed in: edit the shop and its website -->
+  <main id="editor-view" class="wrap editor" hidden>
+    <section class="site-bar" aria-label="Your website">
+      <div>
+        <p class="eyebrow">Your website</p>
+        <h1 id="site-name">Your shop</h1>
+        <p class="site-meta"><span id="site-state" class="pill">Draft</span> <a id="site-link" href="#" target="_blank" rel="noopener"></a></p>
+      </div>
+      <div class="site-actions">
+        <span id="save-state" class="hint" role="status">All changes saved</span>
+        <a id="view-site" class="quiet-button" href="#" target="_blank" rel="noopener" hidden>View live site ↗</a>
+        <button type="button" id="publish-top" class="primary">Publish</button>
+      </div>
+    </section>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <div class="add-actions">
+        <button type="button" id="load-example">Start from an example</button>
+        <label class="file-button">Open a business.json<input type="file" id="open-file" accept="application/json,.json"></label>
+        <button type="button" id="start-over" class="quiet">Start over</button>
+      </div>
+
+    <nav class="progress" aria-label="Your progress">
+      <div class="progress-top"><strong id="progress-text">0 of 5 steps done</strong><span class="hint">Select a step to jump to it</span></div>
+      <div class="progress-track"><span id="progress-bar" class="progress-bar"></span></div>
+      <ol class="stepper">
+        <li><a href="#step-basics" data-step="step-basics"><span class="dot">1</span><span class="label">Basics</span></a></li>
+        <li><a href="#step-hours" data-step="step-hours"><span class="dot">2</span><span class="label">Hours</span></a></li>
+        <li><a href="#step-offerings" data-step="step-offerings"><span class="dot">3</span><span class="label">Offer</span></a></li>
+        <li><a href="#step-faqs" data-step="step-faqs"><span class="dot">4</span><span class="label">Questions</span></a></li>
+        <li><a href="#step-contact" data-step="step-contact"><span class="dot">5</span><span class="label">Contact</span></a></li>
+      </ol>
+    </nav>
+
+    <div class="dash-layout">
+      <form id="form" class="form" novalidate>
+        <fieldset class="step" id="step-design">
+          <legend><span class="num">★</span> <span class="step-icon" aria-hidden="true">🎨</span> Design</legend>
+          <p class="hint">Pick how your website looks. You can change it any time; the preview updates as you choose.</p>
+          <div id="theme-cards" class="theme-cards" role="radiogroup" aria-label="Website design"></div>
+          <select data-path="style" id="style-select" class="visually-hidden" tabindex="-1" aria-hidden="true">
+            <option value="market">Market</option><option value="boutique">Boutique</option><option value="clinic">Clinic</option><option value="workshop">Workshop</option>
+          </select>
+          <label class="field colour-field">Your colour <span class="hint">Used for buttons, headings and highlights.</span><input data-path="color" type="color"></label>
+        </fieldset>
+
+        <fieldset class="step" id="step-basics">
+          <legend><span class="num">1</span> <span class="step-icon" aria-hidden="true">🏪</span> Basics</legend>
+          <div class="grid two">
+            <label class="field">Shop name <input data-path="name" maxlength="80" autocomplete="organization" required></label>
+            <label class="field">Kind of shop <select data-path="kind" required><option value="">Choose…</option></select></label>
+          </div>
+          <label class="field">One line about it <span class="hint">Shown under the name, like “Coffee, soup and fresh bakes on Mill Lane”.</span><input data-path="tagline" maxlength="140"></label>
+          <label class="field">About the shop <span class="hint">A few sentences. Leave a blank line between paragraphs.</span><textarea data-path="about" rows="4" maxlength="1200"></textarea></label>
+          <div class="grid two">
+            <label class="field">Address <input data-path="address" maxlength="200" autocomplete="street-address" required></label>
+            <label class="field">Area or neighbourhood <input data-path="area" maxlength="60" required></label>
+          </div>
+          <details class="more-fields">
+            <summary>Time zone and currency</summary>
+            <div class="grid two">
+              <label class="field">Time zone <span class="hint">Opening times are worked out in this time zone.</span><input data-path="timezone" list="zones"></label>
+              <label class="field">Currency <span class="hint">A 3-letter code, like GBP, EUR, USD or INR.</span><input data-path="currency" maxlength="3" list="currencies"></label>
+            </div>
+            <datalist id="zones"></datalist>
+            <datalist id="currencies"><option value="GBP"><option value="EUR"><option value="USD"><option value="INR"><option value="CAD"><option value="AUD"><option value="JPY"><option value="ZAR"><option value="NGN"><option value="AED"></datalist>
+          </details>
+        </fieldset>
+
+        <fieldset class="step" id="step-hours" data-field="hours">
+          <legend><span class="num">2</span> <span class="step-icon" aria-hidden="true">🕘</span> Opening hours</legend>
+          <p class="hint">For hours past midnight, close at 24:00 and open at 00:00 the next day.</p>
+          <div id="hours-rows" class="hours-rows"></div>
+          <button type="button" id="copy-monday" class="quiet small">Copy Monday to Tuesday–Friday</button>
+          <h3>Days you're closed <span class="hint">Holidays or a week away. Leave the last day empty for one day.</span></h3>
+          <div id="closure-rows" data-field="closures"></div>
+          <button type="button" class="quiet small" data-add="closures">Add a closed day</button>
+        </fieldset>
+
+        <fieldset class="step" id="step-offerings" data-field="offerings">
+          <legend><span class="num">3</span> <span class="step-icon" aria-hidden="true">🧺</span> What you offer</legend>
+          <p class="hint">Items or services with prices. Tags help people find them, like “vegan” or “while you wait”. Leave a row empty to skip it.</p>
+          <div id="offering-rows"></div>
+          <button type="button" class="quiet small" data-add="offerings">Add an item</button>
+        </fieldset>
+
+        <fieldset class="step" id="step-faqs" data-field="faqs">
+          <legend><span class="num">4</span> <span class="step-icon" aria-hidden="true">💬</span> Questions people ask</legend>
+          <p class="hint">Up to 10. The assistant quotes your answers word for word.</p>
+          <div id="faq-rows"></div>
+          <button type="button" class="quiet small" data-add="faqs">Add a question</button>
+        </fieldset>
+
+        <fieldset class="step" id="step-contact" data-field="contact">
+          <legend><span class="num">5</span> <span class="step-icon" aria-hidden="true">📞</span> Contact and booking</legend>
+          <div class="grid three">
+            <label class="field">Phone <input data-path="contact.phone" type="tel" autocomplete="tel"></label>
+            <label class="field">Email <input data-path="contact.email" type="email" autocomplete="email"></label>
+            <label class="field">WhatsApp <span class="hint">With country code, like +44.</span><input data-path="contact.whatsapp" type="tel"></label>
+          </div>
+          <label class="check"><input type="checkbox" data-path="booking.enabled"> People can ask to book through this page</label>
+          <div id="booking-fields" class="booking-fields" hidden>
+            <p class="hint">Customers fill in a form; it opens a message to you in their own email or WhatsApp, or gives them your number to call. Nothing is stored and nothing is sent without them pressing Send. You reply to confirm.</p>
+            <div class="grid three">
+              <label class="field">Requests come by <select data-path="booking.via"><option value="email">Email</option><option value="whatsapp">WhatsApp</option><option value="phone">Phone call</option></select></label>
+              <label class="field">What people can book <span class="hint">Separate with commas.</span><input data-path="booking.options" placeholder="Table, Whole cake"></label>
+              <label class="field">Most people per booking <input data-path="booking.maxPeople" type="number" min="1" max="50"></label>
+            </div>
+            <label class="field">Note for customers <input data-path="booking.note" maxlength="200" placeholder="We reply within a day to confirm."></label>
+          </div>
+        </fieldset>
+
+        <section class="step finish" id="publish-box" aria-labelledby="finish-title">
+          <div id="confetti" class="confetti" aria-hidden="true"></div>
+          <h3 id="finish-title"><span aria-hidden="true">🚀</span> Publish your website</h3>
+          <div id="problems" aria-live="polite"></div>
+          <div class="finish-actions">
+            <button type="button" id="publish" class="primary">Publish my website</button>
+            <button type="button" id="unpublish" class="quiet" hidden>Take my website offline</button>
+            <button type="button" id="download" class="quiet">Download business.json</button>
+          </div>
+          <div id="publish-result" aria-live="polite"></div>
+        </section>
+      </form>
+
+      <aside class="site-preview" aria-labelledby="preview-title">
+        <div class="preview-bar">
+          <h3 id="preview-title"><span class="live-dot" aria-hidden="true"></span> Website preview</h3>
+          <div class="device-toggle" role="group" aria-label="Preview size">
+            <button type="button" data-device="desktop" aria-pressed="true">Desktop</button>
+            <button type="button" data-device="phone" aria-pressed="false">Phone</button>
+          </div>
+        </div>
+        <div class="browser" data-device="desktop">
+          <div class="browser-bar" aria-hidden="true"><span></span><span></span><span></span><p id="browser-url">your-shop</p></div>
+          <iframe id="site-frame" title="Preview of your website" loading="lazy"></iframe>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

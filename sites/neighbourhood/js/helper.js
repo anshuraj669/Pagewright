@@ -1,6 +1,6 @@
 // The neighbourhood page: one page for every shop. It loads shops-index.json, shows the
 // filters and quick buttons, lists the shops that fit (each with its details inside its
-// card), and switches to "Add your shop" (form.js). Every result comes from findShops()
+// card), and switches to "Create your website", which leads shop owners to the dashboard. Every result comes from findShops()
 // in filters.js, for the resident and for the assistant's tools alike. The filters and
 // the open shop live in the address, so a search or a shop can be shared.
 import { installWebMCP } from "../lib/webmcp-agentify/webmcp-polyfill.js";
@@ -44,18 +44,13 @@ class Helper {
   }
 
   /** Show "Find a shop" or "Add your shop", from the address's #find or #add. */
-  async showView() {
+  showView() {
     const add = location.hash === "#add";
     $("#find-view").hidden = add;
     $("#add-view").hidden = !add;
     $("#tab-find").removeAttribute("aria-current");
     $("#tab-add").removeAttribute("aria-current");
     $(add ? "#tab-add" : "#tab-find").setAttribute("aria-current", "page");
-    if (add) {
-      // The form loads only when an owner opens it.
-      const { startForm } = await import("./form.js");
-      startForm({ now: this.now });
-    }
   }
 
   buildControls() {
@@ -83,13 +78,6 @@ class Helper {
     $("#day").addEventListener("change", () => this.update({ ...this.filters, day: $("#day").value, time: $("#day").value ? $("#time").value : "" }));
     $("#time").addEventListener("change", () => this.update({ ...this.filters, time: $("#time").value }));
     $("#clear").addEventListener("click", () => this.update(parseFilters("")));
-    // A shop's name is a shareable link; on this page it opens the shop in place.
-    $("#results").addEventListener("click", (event) => {
-      const link = event.target.closest(".shop h2 a");
-      if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
-      event.preventDefault();
-      this.openShop(link.closest(".shop").dataset.shop);
-    });
   }
 
   /** Keep the filters, the open shop and a fixed clock in the address. */
@@ -237,10 +225,34 @@ class Helper {
 /** The running page, for site.js and site-actions.js; null when the index failed to load. */
 export let App = null;
 
+/**
+ * Add the shops whose owners published their website from the dashboard. The page works
+ * without them: on a plain static server there is no /api/ and only the built-in shops show.
+ *
+ * :param index: The parsed shops-index.json; changed in place.
+ */
+async function addPublishedShops(index) {
+  try {
+    const response = await fetch(new URL("../api/shops", import.meta.url), { cache: "no-cache" });
+    if (!response.ok) return;
+    const { shops = [] } = await response.json();
+    const known = new Set(index.shops.map((s) => s.id));
+    for (const shop of shops) {
+      if (known.has(shop.id)) continue;
+      known.add(shop.id);
+      index.shops.push({ id: shop.id, link: new URL(shop.link, location.origin).href, data: new URL(shop.data, location.origin).href, business: shop.business });
+    }
+  } catch (error) {
+    console.warn("Published shops could not be loaded", error);
+  }
+}
+
 try {
   const response = await fetch(new URL("../shops-index.json", import.meta.url), { cache: "no-cache" });
   if (!response.ok) throw new Error(`shops-index.json answered ${response.status}`);
-  const helper = new Helper(await response.json());
+  const index = await response.json();
+  await addPublishedShops(index);
+  const helper = new Helper(index);
   helper.start();
   App = helper;
   // The page's tools, for the assistant (site-actions.js) and any WebMCP browser agent.

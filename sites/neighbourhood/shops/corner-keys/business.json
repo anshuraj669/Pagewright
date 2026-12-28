@@ -49,5 +49,5 @@
     "maxPeople": 1,
     "note": "Send us a WhatsApp and Dev will reply with a time that works."
   },
-  "theme": { "primary": "#2d5b8a" }
+  "theme": { "primary": "#2d5b8a", "style": "workshop" }
 }

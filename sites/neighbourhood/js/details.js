@@ -173,6 +173,7 @@ export function shopCard({ shop, status, late, items = [], answer = null }, opti
   const actions = el("div", { class: "actions" },
     b.booking ? el("button", { type: "button", class: "btn btn-fill", "data-book": b.id, "aria-label": `Book at ${b.name}${bookable ? `: ${bookable}` : ""}`, text: "Book" }) : null,
     toggle,
+    shop.link && !shop.link.startsWith("#") ? el("a", { class: "btn btn-site", href: shop.link, "data-site": b.id, text: "Website ↗" }) : null,
     b.contact?.phone ? el("a", { class: "btn btn-quiet", href: telOf(b.contact.phone), "aria-label": `Call ${b.name} on ${b.contact.phone}`, text: `Call ${b.contact.phone}` }) : null,
     bookable ? el("span", { class: "bookable", text: `Book: ${bookable}` }) : null);
   const card = el("li", { class: "shop", "data-shop": b.id }, head, where, tagline, found, said, actions);
