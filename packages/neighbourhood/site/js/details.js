@@ -156,7 +156,9 @@ export function shopCard({ shop, status, late, items = [], answer = null }, opti
   const b = shop.business;
   const now = options.now ?? (() => new Date());
   const toggle = el("button", { type: "button", class: "btn details-toggle", "aria-expanded": "false", "aria-controls": `details-${b.id}`, text: "Details" });
+  const initials = b.name.split(/\s+/).filter((w) => /^[\p{L}\p{N}]/u.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
   const head = el("div", { class: "shop-head" },
+    el("span", { class: "monogram", "aria-hidden": "true", text: initials || "•" }),
     el("h2", {}, el("a", { href: shop.link ?? `?shop=${b.id}`, text: b.name })),
     el("span", { class: `status ${status.status}`, text: options.picked ? thenText(status.text) : status.text }));
   const where = el("p", { class: "where", text: `${KINDS[b.kind]} · ${b.address}${late && options.showLate ? " · open after 10pm" : ""}` });

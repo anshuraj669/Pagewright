@@ -35,9 +35,10 @@ class Helper {
     this.buildControls();
     this.renderNotListed();
     this.render();
+    this.renderStats();
     if (this.openId) this.cards.get(this.openId)?.node.scrollIntoView({ block: "start" });
     // "Now" moves on: update the open or closed line every minute, keeping any open details.
-    setInterval(() => { if (!this.filters.day) this.refreshStatuses(); }, 60_000);
+    setInterval(() => { this.renderStats(); if (!this.filters.day) this.refreshStatuses(); }, 60_000);
     window.addEventListener("hashchange", () => this.showView());
     this.showView();
   }
@@ -153,6 +154,23 @@ class Helper {
       this.cards.set(r.shop.id, card);
       return card.node;
     }));
+    // Cards rise in one after another (styles.css reads --i).
+    [...list.children].forEach((node, i) => node.style.setProperty("--i", String(i)));
+  }
+
+  /** The header's live counts: shops listed, open right now, and taking bookings. */
+  renderStats() {
+    const mount = $("#stats");
+    if (!mount) return;
+    const moment = momentOf(parseFilters(""), this.index.timezone, this.now());
+    const shops = this.index.shops;
+    const open = shops.filter((s) => /^(open|closing-soon)$/.test(statusAt(s.business, moment.date, moment.minutes).status)).length;
+    const book = shops.filter((s) => s.business.booking).length;
+    const stat = (n, label, kind) => el("li", { class: `stat ${kind}` }, el("strong", { text: String(n) }), el("span", { text: label }));
+    mount.replaceChildren(
+      stat(shops.length, shops.length === 1 ? "local shop" : "local shops", "all"),
+      stat(open, "open now", "open"),
+      stat(book, "take bookings", "book"));
   }
 
   toggled(id, open) {

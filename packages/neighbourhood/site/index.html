@@ -16,13 +16,27 @@
   <a class="skip" href="#results">Skip to the shops</a>
   <a class="skip" href="#assistant">Skip to the assistant</a>
   <header class="top">
+    <div class="sky" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="stars"></span></div>
+    <div class="wrap hero">
+      <div class="hero-text">
+        <p class="eyebrow"><span class="pulse-dot"></span> Neighbourhood shops</p>
+        <h1 id="title">Shops nearby</h1>
+        <p id="about" class="lede"></p>
+        <ul id="stats" class="stats" aria-label="At a glance"></ul>
+      </div>
+      <svg class="street" aria-hidden="true" viewBox="0 0 420 170" preserveAspectRatio="xMidYMax meet">
+        <circle class="moon" cx="360" cy="34" r="16"/>
+        <g class="shopfront s1"><rect x="10" y="70" width="80" height="100" rx="4"/><path class="awning" d="M6 70h88l-6 18H12z"/><rect class="win w1" x="20" y="96" width="26" height="30" rx="2"/><rect class="door" x="56" y="110" width="22" height="60" rx="2"/></g>
+        <g class="shopfront s2"><rect x="98" y="40" width="86" height="130" rx="4"/><rect class="win w2" x="110" y="52" width="18" height="18" rx="2"/><rect class="win w3" x="154" y="52" width="18" height="18" rx="2"/><path class="awning" d="M94 92h94l-6 18h-82z"/><rect class="win w4" x="108" y="118" width="40" height="30" rx="2"/><rect class="door" x="156" y="124" width="20" height="46" rx="2"/></g>
+        <g class="shopfront s3"><rect x="192" y="82" width="72" height="88" rx="4"/><path class="awning" d="M188 82h80l-6 18h-68z"/><rect class="win w5" x="202" y="108" width="22" height="26" rx="2"/><rect class="door" x="234" y="114" width="20" height="56" rx="2"/></g>
+        <g class="shopfront s4"><rect x="272" y="56" width="90" height="114" rx="4"/><rect class="win w6" x="284" y="68" width="16" height="16" rx="2"/><rect class="win w7" x="310" y="68" width="16" height="16" rx="2"/><rect class="win w8" x="336" y="68" width="16" height="16" rx="2"/><path class="awning" d="M268 102h98l-6 18h-86z"/><rect class="win w9" x="282" y="128" width="44" height="28" rx="2"/><rect class="door" x="334" y="128" width="20" height="42" rx="2"/></g>
+        <g class="lamp"><rect x="398" y="90" width="4" height="80"/><circle class="glow" cx="400" cy="88" r="7"/></g>
+      </svg>
+    </div>
     <div class="wrap">
-      <p class="eyebrow">Neighbourhood shops</p>
-      <h1 id="title">Shops nearby</h1>
-      <p id="about" class="lede"></p>
       <nav class="tabs" aria-label="This page">
-        <a href="#find" id="tab-find" class="tab" aria-current="page">Find a shop</a>
-        <a href="#add" id="tab-add" class="tab">Add your shop</a>
+        <a href="#find" id="tab-find" class="tab" aria-current="page"><span class="tab-icon" aria-hidden="true">⌕</span> Find a shop</a>
+        <a href="#add" id="tab-add" class="tab"><span class="tab-icon" aria-hidden="true">＋</span> Add your shop</a>
       </nav>
     </div>
   </header>
@@ -84,9 +98,15 @@
   <!-- View 2: a shop owner adds their shop. The preview is the shop as it will look above. -->
   <section id="add-view" class="wrap" aria-labelledby="add-title" hidden>
     <div class="add-intro">
-      <div>
-        <h2 id="add-title">Add your shop</h2>
+      <div class="add-hello">
+        <p class="eyebrow">For shop owners</p>
+        <h2 id="add-title">Put your shop on the map</h2>
         <p>Fill in what customers ask about. The preview shows your shop exactly as it will look on this page. When you're done, download your <code>business.json</code> and send it to the neighbourhood's organiser.</p>
+        <ul class="perks">
+          <li><span aria-hidden="true">✓</span> Free, with no account</li>
+          <li><span aria-hidden="true">✓</span> Saved in this browser as you type</li>
+          <li><span aria-hidden="true">✓</span> The helper answers customers from your own words</li>
+        </ul>
       </div>
       <div class="add-actions">
         <button type="button" id="load-example">Start from an example</button>
@@ -96,10 +116,22 @@
     </div>
     <p id="notice" class="notice" role="status" hidden></p>
 
+    <nav class="progress" aria-label="Your progress">
+      <div class="progress-top"><strong id="progress-text">0 of 5 steps done</strong><span class="hint">Select a step to jump to it</span></div>
+      <div class="progress-track"><span id="progress-bar" class="progress-bar"></span></div>
+      <ol class="stepper">
+        <li><a href="#step-basics" data-step="step-basics"><span class="dot">1</span><span class="label">Basics</span></a></li>
+        <li><a href="#step-hours" data-step="step-hours"><span class="dot">2</span><span class="label">Hours</span></a></li>
+        <li><a href="#step-offerings" data-step="step-offerings"><span class="dot">3</span><span class="label">Offer</span></a></li>
+        <li><a href="#step-faqs" data-step="step-faqs"><span class="dot">4</span><span class="label">Questions</span></a></li>
+        <li><a href="#step-contact" data-step="step-contact"><span class="dot">5</span><span class="label">Contact</span></a></li>
+      </ol>
+    </nav>
+
     <div class="add-layout">
       <form id="form" class="form" novalidate>
         <fieldset class="step" id="step-basics">
-          <legend><span class="num">1</span> Basics</legend>
+          <legend><span class="num">1</span> <span class="step-icon" aria-hidden="true">🏪</span> Basics</legend>
           <div class="grid two">
             <label class="field">Shop name <input data-path="name" maxlength="80" autocomplete="organization" required></label>
             <label class="field">Kind of shop <select data-path="kind" required><option value="">Choose…</option></select></label>
@@ -124,7 +156,7 @@
         </fieldset>
 
         <fieldset class="step" id="step-hours" data-field="hours">
-          <legend><span class="num">2</span> Opening hours</legend>
+          <legend><span class="num">2</span> <span class="step-icon" aria-hidden="true">🕘</span> Opening hours</legend>
           <p class="hint">For hours past midnight, close at 24:00 and open at 00:00 the next day.</p>
           <div id="hours-rows" class="hours-rows"></div>
           <button type="button" id="copy-monday" class="quiet small">Copy Monday to Tuesday–Friday</button>
@@ -134,21 +166,21 @@
         </fieldset>
 
         <fieldset class="step" id="step-offerings" data-field="offerings">
-          <legend><span class="num">3</span> What you offer</legend>
+          <legend><span class="num">3</span> <span class="step-icon" aria-hidden="true">🧺</span> What you offer</legend>
           <p class="hint">Items or services with prices. Tags help people find them, like “vegan” or “while you wait”. Leave a row empty to skip it.</p>
           <div id="offering-rows"></div>
           <button type="button" class="quiet small" data-add="offerings">Add an item</button>
         </fieldset>
 
         <fieldset class="step" id="step-faqs" data-field="faqs">
-          <legend><span class="num">4</span> Questions people ask</legend>
+          <legend><span class="num">4</span> <span class="step-icon" aria-hidden="true">💬</span> Questions people ask</legend>
           <p class="hint">Up to 10. The assistant quotes your answers word for word.</p>
           <div id="faq-rows"></div>
           <button type="button" class="quiet small" data-add="faqs">Add a question</button>
         </fieldset>
 
         <fieldset class="step" id="step-contact" data-field="contact">
-          <legend><span class="num">5</span> Contact and booking</legend>
+          <legend><span class="num">5</span> <span class="step-icon" aria-hidden="true">📞</span> Contact and booking</legend>
           <div class="grid three">
             <label class="field">Phone <input data-path="contact.phone" type="tel" autocomplete="tel"></label>
             <label class="field">Email <input data-path="contact.email" type="email" autocomplete="email"></label>
@@ -167,7 +199,8 @@
         </fieldset>
 
         <section class="step finish" aria-labelledby="finish-title">
-          <h3 id="finish-title">Join the neighbourhood</h3>
+          <div id="confetti" class="confetti" aria-hidden="true"></div>
+          <h3 id="finish-title"><span aria-hidden="true">🎉</span> Join the neighbourhood</h3>
           <div id="problems" aria-live="polite"></div>
           <div class="finish-actions">
             <button type="button" id="download" class="primary">Download business.json</button>
@@ -185,10 +218,14 @@
 
       <aside class="preview" aria-labelledby="preview-title">
         <div class="preview-bar">
-          <h3 id="preview-title">Preview</h3>
+          <h3 id="preview-title"><span class="live-dot" aria-hidden="true"></span> Live preview</h3>
           <span id="preview-state" class="hint" role="status">Starting…</span>
         </div>
-        <div id="preview" class="preview-body"></div>
+        <div class="device">
+          <div class="device-top" aria-hidden="true"><span class="device-notch"></span></div>
+          <div class="device-url" aria-hidden="true">🔒 your neighbourhood page</div>
+          <div id="preview" class="preview-body"></div>
+        </div>
       </aside>
     </div>
   </section>

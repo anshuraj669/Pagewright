@@ -160,8 +160,58 @@ function changed({ save = true } = {}) {
   q("#booking-fields").hidden = !draft.booking.enabled;
   if (save) localStorage.setItem(STORE, JSON.stringify(draft));
   showProblems();
+  showProgress();
   clearTimeout(previewTimer);
   previewTimer = setTimeout(updatePreview, 300);
+}
+
+// --- progress ----------------------------------------------------------------------
+
+/** Which step of the form each business.json field belongs to. */
+const STEP_OF = {
+  hours: "step-hours", closures: "step-hours",
+  offerings: "step-offerings", faqs: "step-faqs",
+  contact: "step-contact", booking: "step-contact",
+};
+const STEPS = ["step-basics", "step-hours", "step-offerings", "step-faqs", "step-contact"];
+
+/** A step is done when it has something in it and nothing in it needs fixing. */
+function showProgress() {
+  const b = current.business;
+  const filled = {
+    "step-basics": Boolean(b.name && b.address),
+    "step-hours": Object.values(b.hours ?? {}).some((ranges) => ranges?.length),
+    "step-offerings": (b.offerings ?? []).length > 0,
+    "step-faqs": (b.faqs ?? []).length > 0,
+    "step-contact": Object.values(b.contact ?? {}).some(Boolean),
+  };
+  const broken = new Set(problems().map((p) => STEP_OF[String(p.field).split(/[.[]/)[0]] ?? "step-basics"));
+  let done = 0;
+  for (const step of STEPS) {
+    const ok = filled[step] && !broken.has(step);
+    done += ok ? 1 : 0;
+    q(`#${step}`)?.toggleAttribute("data-done", ok);
+    q(`.stepper [data-step="${step}"]`)?.toggleAttribute("data-done", ok);
+  }
+  q("#progress-text").textContent = done === STEPS.length ? "All 5 steps done: ready to download" : `${done} of ${STEPS.length} steps done`;
+  q("#progress-bar").style.width = `${(done / STEPS.length) * 100}%`;
+}
+
+/** A short burst of paper confetti over the finish box. Skipped when motion is reduced. */
+function celebrate() {
+  const box = q("#confetti");
+  if (!box || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const colours = ["#ff7a59", "#ffc857", "#3fb68b", "#5b8def", "#c86bfa"];
+  box.replaceChildren(...Array.from({ length: 48 }, (_, i) => {
+    const bit = el("i");
+    bit.style.setProperty("--x", `${Math.round(Math.random() * 100)}%`);
+    bit.style.setProperty("--dx", `${Math.round(Math.random() * 160 - 80)}px`);
+    bit.style.setProperty("--r", `${Math.round(Math.random() * 720 - 360)}deg`);
+    bit.style.setProperty("--d", `${(Math.random() * 0.4).toFixed(2)}s`);
+    bit.style.background = colours[i % colours.length];
+    return bit;
+  }));
+  setTimeout(() => box.replaceChildren(), 2600);
 }
 
 /** The owner's problems, each pointing at its field in the form. */
@@ -237,6 +287,9 @@ function updatePreview() {
   card.node.querySelector(".details-toggle")?.remove();
   mount.replaceChildren(el("ol", { class: "results", "aria-label": "Preview of your shop" }, card.node));
   state.textContent = "Up to date";
+  mount.classList.remove("flash");
+  void mount.offsetWidth;
+  mount.classList.add("flash");
 }
 
 // --- download --------------------------------------------------------------------
@@ -266,6 +319,7 @@ function download() {
   save("business.json", `${JSON.stringify(current.business, null, 2)}\n`, "application/json");
   q("#join-path").textContent = `shops/${current.business.id}/business.json`;
   q("#joined").hidden = false;
+  celebrate();
 }
 
 // --- start -----------------------------------------------------------------------
@@ -327,6 +381,13 @@ export function startForm(options = {}) {
     changed();
   });
   q("#download").addEventListener("click", download);
+  for (const link of qa(".stepper a")) {
+    link.addEventListener("click", (event) => {
+      // The address's #add keeps this view open, so scroll instead of following the link.
+      event.preventDefault();
+      q(`#${link.dataset.step}`)?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
+  }
   q("#form").addEventListener("submit", (event) => event.preventDefault());
   renderAll();
 }
