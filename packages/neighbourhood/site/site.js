@@ -35,9 +35,12 @@ export class AssistantMount {
       const needsKey = !booted.engine.mockLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey
-        ? "The assistant needs an AI provider key. Add it in AI model settings below. The page works without one."
+        ? "The assistant needs an AI provider key. The rest of the page works without one."
         : "Assistant connected to this page.";
-      if (!needsKey) {
+      status.parentElement.dataset.state = needsKey ? "setup" : "ready";
+      if (needsKey) {
+        AssistantMount.offerSetup();
+      } else {
         AssistantMount.greet();
       }
       return booted.engine;
@@ -47,6 +50,29 @@ export class AssistantMount {
       console.error("Assistant startup failed", error);
       return null;
     }
+  }
+
+  /**
+   * The runtime opens its long settings panel when there is no key, which pushes the chat
+   * out of sight. Close it and offer one button that opens it at the key field instead.
+   */
+  static offerSetup() {
+    const settings = document.querySelector("#agent-app details.ns-settings");
+    const button = document.querySelector("#assistant-setup");
+    if (!settings || !button) {
+      return;
+    }
+    settings.open = false;
+    button.hidden = false;
+    const first = document.querySelector("#ns-msgs .ns-msg.bot");
+    if (first) {
+      first.textContent = "Hi! I can find shops, open their details and fill in a booking form for you. To start chatting, select Set up the assistant above and connect an AI provider.";
+    }
+    button.addEventListener("click", () => {
+      settings.open = true;
+      settings.scrollIntoView({ block: "start", behavior: "smooth" });
+      document.querySelector("#ns-key")?.focus({ preventScroll: true });
+    });
   }
 
   /** Replace the runtime's general first chat message with GREETING. */
@@ -98,6 +124,17 @@ export class AssistantMount {
   }
 }
 
+/** On a phone the assistant sits below the list: hide the "Ask the helper" button once it is in view. */
+function watchAskButton() {
+  const fab = document.querySelector("#ask-fab");
+  const aside = document.querySelector("#assistant");
+  if (!fab || !aside || !("IntersectionObserver" in window)) {
+    return;
+  }
+  new IntersectionObserver(([entry]) => fab.classList.toggle("away", entry.isIntersecting)).observe(aside);
+}
+
 if (typeof window !== "undefined") {
+  watchAskButton();
   await AssistantMount.start();
 }

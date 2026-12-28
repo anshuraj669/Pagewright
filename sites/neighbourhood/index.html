@@ -33,7 +33,8 @@
       <form id="finder" class="finder" role="search" aria-label="Find a shop">
         <label class="search">
           <span class="visually-hidden">What are you looking for?</span>
-          <input id="q" name="q" type="search" placeholder="What are you looking for? Try “vegan lunch” or “car key”" autocomplete="off" maxlength="100">
+          <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="q" name="q" type="search" placeholder="Try “vegan lunch” or “car key”" autocomplete="off" maxlength="100">
         </label>
         <div id="quick" class="quick" aria-label="Quick filters"></div>
         <div class="more">
@@ -61,18 +62,24 @@
     </div>
 
     <aside id="assistant" class="assistant-column" aria-labelledby="assistant-heading">
-      <h2 id="assistant-heading">Ask the helper</h2>
-      <p>Say what you need in your own words. It searches the shops, opens a shop's details, and fills in its booking form for you to send.</p>
-      <p class="assistant-note muted">Your messages and the shops' details go to the AI provider you choose in the settings below. Nothing is sent to a shop: you send any booking message yourself.</p>
-      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div class="assistant-intro">
+        <h2 id="assistant-heading"><span class="spark" aria-hidden="true">✦</span> Ask the helper</h2>
+        <p>Say what you need in your own words. It finds shops, opens their details and fills in booking forms for you to send.</p>
+      </div>
+      <div class="assistant-state">
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <button type="button" id="assistant-setup" class="primary small-button" hidden>Set up the assistant</button>
+      </div>
       <div id="agent-app">
         <div data-ns-slot="header"></div>
         <div data-ns-slot="chat"></div>
         <details class="agents-drawer"><summary>Agents working for you</summary><div data-ns-slot="agents"></div></details>
         <div data-ns-slot="settings"></div>
       </div>
+      <p class="assistant-note muted">Your messages and the shops' details go to the AI provider you choose. Nothing is sent to a shop: you send any booking message yourself.</p>
     </aside>
   </main>
+  <a href="#assistant" id="ask-fab" class="ask-fab"><span aria-hidden="true">✦</span> Ask the helper</a>
 
   <!-- View 2: a shop owner adds their shop. The preview is the shop as it will look above. -->
   <section id="add-view" class="wrap" aria-labelledby="add-title" hidden>

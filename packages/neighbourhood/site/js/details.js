@@ -155,7 +155,7 @@ export function shopDetails(business, now = () => new Date()) {
 export function shopCard({ shop, status, late, items = [], answer = null }, options = {}) {
   const b = shop.business;
   const now = options.now ?? (() => new Date());
-  const toggle = el("button", { type: "button", class: "details-toggle", "aria-expanded": "false", "aria-controls": `details-${b.id}`, text: "Details" });
+  const toggle = el("button", { type: "button", class: "btn details-toggle", "aria-expanded": "false", "aria-controls": `details-${b.id}`, text: "Details" });
   const head = el("div", { class: "shop-head" },
     el("h2", {}, el("a", { href: shop.link ?? `?shop=${b.id}`, text: b.name })),
     el("span", { class: `status ${status.status}`, text: options.picked ? thenText(status.text) : status.text }));
@@ -167,10 +167,12 @@ export function shopCard({ shop, status, late, items = [], answer = null }, opti
       item.price ? el("span", { class: "price", text: item.price }) : null)))
     : null;
   const said = answer ? el("p", { class: "answer" }, el("strong", { text: `${answer.question} ` }), el("q", { text: answer.answer })) : null;
+  const bookable = b.booking?.options?.length ? b.booking.options.slice(0, 2).join(", ").toLowerCase() : "";
   const actions = el("div", { class: "actions" },
+    b.booking ? el("button", { type: "button", class: "btn btn-fill", "data-book": b.id, "aria-label": `Book at ${b.name}${bookable ? `: ${bookable}` : ""}`, text: "Book" }) : null,
     toggle,
-    b.booking ? el("button", { type: "button", class: "link", "data-book": b.id, text: `Book${b.booking.options?.length ? ` (${b.booking.options.slice(0, 2).join(", ").toLowerCase()})` : ""}` }) : null,
-    b.contact?.phone ? el("a", { href: telOf(b.contact.phone), text: `Call ${b.contact.phone}` }) : null);
+    b.contact?.phone ? el("a", { class: "btn btn-quiet", href: telOf(b.contact.phone), "aria-label": `Call ${b.name} on ${b.contact.phone}`, text: `Call ${b.contact.phone}` }) : null,
+    bookable ? el("span", { class: "bookable", text: `Book: ${bookable}` }) : null);
   const card = el("li", { class: "shop", "data-shop": b.id }, head, where, tagline, found, said, actions);
   if (/^#[0-9a-f]{6}$/i.test(b.theme?.primary ?? "")) card.style.setProperty("--shop", b.theme.primary);
 
