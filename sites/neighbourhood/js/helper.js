@@ -29,7 +29,7 @@ class Helper {
   }
 
   start() {
-    document.title = `${this.index.name}: every local shop on one page`;
+    document.title = `${this.index.name}: every local shop on one page · Storefront Wright`;
     $("#title").textContent = `Shops in ${this.index.name}`;
     $("#about").textContent = this.index.about ?? "";
     this.buildControls();

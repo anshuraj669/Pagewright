@@ -71,19 +71,47 @@ function setSaveState(text, saving = false) {
   state.classList.toggle("saving", saving);
 }
 
-/** Keep a change: the latest draft is sent once the owner pauses typing. */
+/**
+ * Keep a change. The preview shows it at once (it reads the draft from this page), and
+ * the draft is sent to the account once the owner has paused for a few seconds, or
+ * leaves the page, so a typing session is a handful of saves and not one per word.
+ */
+const SAVE_AFTER_MS = 4000;
+let lastSaved = null;
+
 function queueSave(draft) {
+  if (JSON.stringify(draft) === lastSaved) return;
   setSaveState("Saving…", true);
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { pendingSave = saveNow(draft); }, 700);
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    pendingSave = saveNow(draft);
+  }, SAVE_AFTER_MS);
 }
 
-async function saveNow(draft) {
-  const result = await api("shop/draft", { method: "PUT", body: { draft } });
+async function saveNow(draft, { keepalive = false } = {}) {
+  const text = JSON.stringify(draft);
+  if (text === lastSaved) {
+    setSaveState("All changes saved");
+    return true;
+  }
+  const result = keepalive
+    ? await fetch(new URL("../api/shop/draft", import.meta.url), { method: "PUT", credentials: "same-origin", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ draft }) })
+      .then((r) => ({ ok: r.ok, status: r.status, body: {} }), () => ({ ok: false, status: 0, body: {} }))
+    : await api("shop/draft", { method: "PUT", body: { draft } });
   if (result.status === 401) return showAuth("login");
+  if (result.ok) lastSaved = text;
   setSaveState(result.ok ? "All changes saved" : `Not saved: ${result.body.error ?? "try again"}`);
-  if (result.ok) reloadPreview();
   return result.ok;
+}
+
+/** Save now when the owner switches tab or closes the page. */
+function saveOnLeave() {
+  if (!saveTimer) return;
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  const draft = window.__shopkitDraft;
+  if (draft) pendingSave = saveNow(draft, { keepalive: true });
 }
 
 /** Wait for any queued save, so publishing uses the latest draft. */
@@ -97,13 +125,14 @@ async function flushSave() {
   return pendingSave ? pendingSave : true;
 }
 
+/** Reload the preview. The shop page there asks this page for the draft (see app.js). */
 function reloadPreview() {
   clearTimeout(frameTimer);
   frameTimer = setTimeout(() => {
     const frame = $("#site-frame");
     frame.classList.add("loading");
     frame.src = `../s/${shop.id}/?preview=1&t=${Date.now()}`;
-  }, 250);
+  }, 450);
 }
 
 function showPublished(published, publishedAt) {
@@ -192,6 +221,7 @@ async function openEditor() {
   $("#site-link").href = shop.link.replace(/^\//, "../");
   showPublished(shop.published, shop.publishedAt);
   buildThemeCards();
+  lastSaved = shop.draft ? JSON.stringify(shop.draft) : null;
   startForm({
     draft: shop.draft,
     id: shop.id,
@@ -203,10 +233,10 @@ async function openEditor() {
     onChange: ({ business }) => {
       $("#site-name").textContent = business.name || shop.name || shop.id;
       syncThemeCards(business);
+      window.__shopkitPreview = { id: shop.id, business: { ...business, id: shop.id } };
+      reloadPreview();
     },
   });
-  // A new account's first draft is saved by startForm(), which reloads the preview.
-  if (shop.draft) reloadPreview();
 }
 
 function start() {
@@ -229,6 +259,8 @@ function start() {
       $(".browser").dataset.device = button.dataset.device;
     });
   }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveOnLeave(); });
+  window.addEventListener("pagehide", saveOnLeave);
   window.addEventListener("beforeunload", (event) => {
     if (saveTimer) event.preventDefault();
   });

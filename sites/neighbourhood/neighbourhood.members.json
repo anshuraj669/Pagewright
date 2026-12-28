@@ -1,7 +1,7 @@
 {
   "version": 1,
   "name": "Millbrook",
-  "about": "Find what's open in Millbrook, what each shop offers, and how to book, all on one page. Millbrook is a made-up neighbourhood: this site is a demo of Shop Kit.",
+  "about": "Find what's open in Millbrook, what each shop offers, and how to book, all on one page. Millbrook is a made-up neighbourhood: this site is a demo of Storefront Wright.",
   "timezone": "Europe/London",
   "shops": ["corner-cafe", "corner-keys", "late-pharmacy", "bobs-bikes"]
 }

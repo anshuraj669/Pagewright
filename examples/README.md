@@ -1,7 +1,7 @@
 # Examples: the Wrenford sites
 
 These two sites were this project's first demo of
-[webmcp-agentify](../packages/webmcp-agentify/), before it became Shop Kit. They are kept
+[webmcp-agentify](../packages/webmcp-agentify/), before it became Storefront Wright. They are kept
 as a second, very different use of the same adapter: a public information page whose
 assistant rearranges the page itself, instead of answering in a box.
 

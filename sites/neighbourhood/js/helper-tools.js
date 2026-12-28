@@ -62,16 +62,16 @@ function unknownShop(index, name) {
 }
 
 /**
- * One of the Shop Kit's per-shop reads, with a "shop" argument added.
+ * One of Storefront Wright's per-shop reads, with a "shop" argument added.
  *
  * :param index: The parsed shops-index.json.
- * :param name: The Shop Kit tool: check_opening, search_offerings or get_answers.
+ * :param name: The Storefront Wright tool: check_opening, search_offerings or get_answers.
  * :param title: The tool's title here.
  * :param description: The tool's description here.
  * :param now: Gives the current moment.
  */
 function perShop(index, name, title, description, now) {
-  // The schema of the Shop Kit tool, from any listed shop: they differ only in enums.
+  // The schema of the Storefront Wright tool, from any listed shop: they differ only in enums.
   const sample = index.shops[0] ? sharedTools(index.shops[0].business, index.shops[0].link, now).find((t) => t.name === name) : null;
   const properties = { ...(sample?.inputSchema.properties ?? {}) };
   if (properties.tag) properties.tag = { type: "string", maxLength: 40, description: "Only items with this tag, such as vegan or while-you-wait." };

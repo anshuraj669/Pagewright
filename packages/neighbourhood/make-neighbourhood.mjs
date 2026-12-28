@@ -1,11 +1,11 @@
 // Builds the neighbourhood site (sites/neighbourhood): one site, one page, for every shop.
 //   1. For each shop in the member list: read shops/<id>/business.json and check it with
-//      the Shop Kit's own checkBusiness(). A shop is listed when it passes, keeps the
+//      Storefront Wright's own checkBusiness(). A shop is listed when it passes, keeps the
 //      neighbourhood's time zone and its folder matches its web name. Refused shops go in
 //      the index too, with every reason, so the page can say why they are missing.
 //   2. Write shops-index.json, and generate the site's agent from it (agent-files.js):
 //      the network, manifest, links.json and _headers.
-//   3. Copy the page (packages/neighbourhood/site), the Shop Kit modules it uses (kit/),
+//   3. Copy the page (packages/neighbourhood/site), the Storefront Wright modules it uses (kit/),
 //      webmcp-agentify (lib/) and the runtime, and run the reference build_network.mjs,
 //      which checks the network with the runtime and writes the discovery and bridge files.
 //
@@ -26,7 +26,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 const SITE = path.join(ROOT, "sites/neighbourhood");
 const MEMBERS = path.join(SITE, "neighbourhood.members.json");
-/** The Shop Kit modules the page uses, copied to kit/. */
+/** The Storefront Wright modules the page uses, copied to kit/. */
 const KIT = [["js", "business.js"], ["js", "hours.js"], ["js", "search.js"], ["js", "booking.js"], ["js", "shared-tools.js"], ["js", "draft.js"]];
 /** The page's own files, copied from packages/neighbourhood/site. */
 const OWNED = ["index.html", "404.html", "styles.css", "assistant.css", "favicon.svg", "site.js", "site-actions.js", "js", "bridge", "dashboard"];

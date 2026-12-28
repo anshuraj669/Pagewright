@@ -269,6 +269,20 @@ function revealOnScroll() {
 /** Load business.json from the page's folder (the owner's draft in preview) and check it. */
 async function loadBusiness() {
   try {
+    // In the dashboard's preview frame, show the owner's latest edits straight from the
+    // dashboard (same site), before they are saved. Anywhere else this finds nothing.
+    if (PREVIEW) {
+      let fromDashboard = null;
+      try {
+        const shared = window.parent !== window ? window.parent.__shopkitPreview : null;
+        const id = new URL(PAGE_URL).pathname.match(/\/s\/([^/]+)\//)?.[1];
+        if (shared && shared.id === id) fromDashboard = JSON.parse(JSON.stringify(shared.business));
+      } catch { /* another site's frame, or no dashboard */ }
+      if (fromDashboard) {
+        const check = checkBusiness(fromDashboard);
+        return check.ok ? { business: fromDashboard } : { errors: check.errors };
+      }
+    }
     const response = await fetch(new URL(`business.json${PREVIEW ? "?preview=1" : ""}`, PAGE_URL), { cache: "no-store" });
     if (!response.ok) return { errors: [{ field: "", message: PREVIEW ? "Log in to the dashboard to see your preview." : `The shop's details could not be loaded (HTTP ${response.status}).` }] };
     const business = await response.json();

@@ -1,4 +1,4 @@
-/* Shop Kit neighbourhood page. A warm high street at dusk: shop cards are little shopfronts
+/* Storefront Wright neighbourhood page. A warm high street at dusk: shop cards are little shopfronts
    with awnings, the header is the street, and the helper glows beside the list.
    Every animation stops when the visitor asks for reduced motion (end of file). */
 @property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }

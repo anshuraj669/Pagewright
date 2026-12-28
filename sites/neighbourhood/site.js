@@ -31,8 +31,9 @@ export class AssistantMount {
       AssistantMount.engine = booted.engine;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
-      // The same test as the runtime's "API key required" badge in runtime/ui.js.
-      const needsKey = !booted.engine.mockLLM
+      // The same test as the runtime's "API key required" badge in runtime/ui.js: no key is
+      // needed when the site pays for the model (llm_router.publisher_funded).
+      const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM
         && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
       status.textContent = needsKey
         ? "The assistant needs an AI provider key. The rest of the page works without one."

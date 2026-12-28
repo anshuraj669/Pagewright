@@ -170,6 +170,8 @@ test("shop websites: published details and agent files, drafts only for their ow
   assert.match(home.headers.get("Content-Security-Policy"), /script-src 'self'/);
   const manifest = await (await stranger.page("/s/station-bakery/agent-manifest.json")).json();
   assert.equal(manifest.networks[0].name, "station_bakery");
+  assert.equal(manifest.llm_router.base_url, `${ORIGIN}/api/llm/v1`, "the site pays for the shop's assistant");
+  assert.equal(manifest.llm_router.publisher_funded, true);
   const network = await stranger.page("/s/station-bakery/station_bakery.network.json");
   assert.equal(network.headers.get("Access-Control-Allow-Origin"), "*");
   assert.equal((await network.json()).tools[0].name, "shop_assistant");

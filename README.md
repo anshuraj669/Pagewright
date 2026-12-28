@@ -1,4 +1,4 @@
-# Shop Kit
+# Storefront Wright
 
 **Like WordPress, but for the shops on your street: an owner creates an account, picks the
 template made for their kind of shop and makes it their own, fills in what customers ask about and presses Publish. Their shop gets its own
@@ -80,7 +80,8 @@ Create an account in the dashboard to make a fourth, in any of the eight templat
 ## The open agentic websites
 
 Every site here is an open agentic website (MVP Profile 0.3), running in the visitor's
-browser on the visitor's chosen model and key.
+browser. The site pays for the model by default (spec §4, "Default inference"), so anyone
+can chat with no key; a visitor who adds their own key uses it instead.
 
 **Each shop website** publishes its own network, `<web_name>` (such as `corner_cafe`),
 with the page's WebMCP tools:
@@ -136,7 +137,7 @@ browser ──► /                 the directory (static) ─── GET /api/sh
 
 ## The reusable pieces
 
-- **Shop Kit** (`packages/shop-kit/`): the `business.json` format and `checkBusiness()`,
+- **The shop kit** (`packages/shop-kit/`): the `business.json` format and `checkBusiness()`,
   opening hours (`hours.js`), search (`search.js`), serverless booking messages
   (`booking.js`), a shop's read tools (`shared-tools.js`), the editor's data model
   (`draft.js`), the shop website template with its eight templates and design options (`site/`), and the server
@@ -168,11 +169,12 @@ browser ──► /                 the directory (static) ─── GET /api/sh
 | Public conforming `.json` agent network | each shop's `/s/<id>/<network>.network.json` and `agent-manifest.json`, and the directory's `millbrook_helper.network.json`; Neuro SAN HOCON data model, parsed by the reference parser; served with `Access-Control-Allow-Origin: *` |
 | Runtime that runs it in the browser | `runtime/`: the reference agentify-website runtime (nsDeploy-based), unmodified |
 | Interface to interact | the chat on every website and on the directory, **and** the pages themselves |
-| Interface to configure LLM and keys (BYOK) | ⚙ AI model settings in each chat: Otari (default, `alibaba/qwen3.8-flash`), OpenRouter, OpenAI, any OpenAI-compatible router |
+| Interface to configure LLM and keys (BYOK) | ⚙ AI model settings in each chat: by default the site's own model (`alibaba/qwen3.8-flash`, paid for by the site, no key needed); or the visitor's key with Otari, OpenRouter, OpenAI or any OpenAI-compatible router |
+| Default inference (§4) | `/api/llm/v1` (`packages/shop-kit/server/llm-proxy.js`): adds the site's key from a server secret, only for the site's own pages and its one model, with `max_tokens` and a daily limit per visitor. The manifests say `publisher_funded: true`, with `byok_router` at Otari |
 | Interacts with the website | the WebMCP tools above, as `website_*` actions |
 | Is called by other agentic websites | every site's action bridge shares its reads with any site (`callerOrigins: ["*"]`); the calling site's runtime asks its visitor first |
 | §3.1 validate, bound, report outcomes | the runtime's validator and limits; tools refuse with `{ok:false, reason}` and change nothing |
-| §4 credential handling | the visitor's key stays in the browser and goes only to the chosen router. Verified in the browser tests for the directory and a shop website: no request carried it anywhere else, and no other site was contacted |
+| §4 credential handling | the visitor's key stays in the browser and goes only to the chosen router, never to the site's route. Verified in the browser tests for the directory and a shop website: no request carried it anywhere else, and no other site was contacted. With no key, the browser sends none and the site's key reaches the provider (`e2e:free-model`) |
 
 ## Run it locally
 
@@ -189,9 +191,11 @@ are kept in `.wrangler/` (ignored by git); `npm run serve` turns off the sign-up
 rate limits so the tests can sign up many times. `npm run serve:static` serves the
 directory without the server: the built-in shops still work, without the dashboard.
 
-Every page works without an AI key. For an assistant, expand **⚙ AI model settings** (or
-select **Set up the assistant**) and paste an [Otari](https://otari.ai) key, or use
-**Connect with Otari / OpenRouter**. Use a key with a low spending limit.
+Every page works without an AI key, and so does the chat on the live site, which pays for
+the model. Locally, `npm run serve` points the site's model route at the scripted test
+model (`npm run scripted-llm`). To chat with a real model locally, expand **⚙ AI model
+settings** (or select **Set up the assistant**) and paste an [Otari](https://otari.ai)
+key, or use **Connect with Otari / OpenRouter**. Use a key with a low spending limit.
 
 Try on the directory: *"Where can I get a vegan lunch that's open now?"* · *"Book a table
 for 2 at Corner Café on Saturday at 11:00 for Ana"*. On `/s/corner-cafe/`: *"Do you have
@@ -202,12 +206,12 @@ anything vegan?"*
 ## Test
 
 ```shell
-npm test                    # 77 tests: the kit, the server (in-memory KV), the agent files
+npm test                    # 83 tests: the kit, the server (in-memory KV), the agent files
                             # against build_network.mjs, the directory, the adapter
 npm run check               # the reference build_network.mjs checks, without writing
 ```
 
-Browser tests (no API key: the scripted model stands in for the visitor's provider):
+Browser tests (no API key: the scripted model stands in for the provider):
 
 ```shell
 npm run serve &             # the site and server on :8200
@@ -217,6 +221,7 @@ npm run e2e:find            # the directory: filters, quick buttons, details and
 npm run e2e:dashboard       # sign up, design, preview, publish, live site, listed, log in, offline
 npm run e2e:assistant       # the directory's assistant: find, show, book; the key
 npm run e2e:shop-site       # a shop website and its own assistant: answers, booking; the key
+npm run e2e:free-model      # no key saved: both assistants chat on the site's own model route
 ```
 
 `SITE_URL=https://shopkit-millbrook.pages.dev/` runs every browser test against the
@@ -234,9 +239,15 @@ One Cloudflare Pages project serves everything, with Pages Functions and one KV 
 1. `npx wrangler kv namespace create SHOPKIT` and note its id.
 2. Put the site's address in `sites.config.json` → `public` → `neighbourhood`, and your
    project name and KV id in `wrangler.toml` (it holds the demo's).
-3. `npm run build:public`, then `npx wrangler pages deploy --branch main` from the
+3. The site's model key, so visitors can chat without one:
+   `npx wrangler pages secret put LLM_API_KEY` and paste an Otari key. Give that key a
+   spending limit (or only a little credit) at the provider: that is the hard cap. Optional
+   variables: `LLM_UPSTREAM` (another OpenAI-compatible provider) and `LLM_PER_VISITOR`
+   (model calls per visitor per day, default 80). Without the secret the chat asks
+   visitors for their own key.
+4. `npm run build:public`, then `npx wrangler pages deploy --branch main` from the
    repository root (it uploads `sites/neighbourhood/` and `functions/`).
-4. `npm run build` to go back to the local build.
+5. `npm run build` to go back to the local build.
 
 ## Built-in shops
 
@@ -264,8 +275,15 @@ vendor/agentify-website/    the challenge's reference skill and runtime, unmodif
 ## Limits
 
 - **Anyone can create a website**, as on any open platform: there is no moderation, email
-  check or password reset yet. Sign-ups and log-ins are rate-limited per IP address. A
-  forgotten password needs the operator, who can delete `user:<email>` in KV.
+  check or password reset yet. Sign-ups (40 an hour) and log-ins are rate-limited per IP
+  address. A forgotten password needs the operator, who can delete `user:<email>` in KV.
+- Storage is Cloudflare KV. The dashboard saves a draft after a 4-second pause, or when the
+  owner leaves the page, and the preview reads unsaved edits straight from the dashboard,
+  so an editing session is a few writes. Chat uses no storage. The free plan allows about
+  1,000 writes a day.
+- The site-paid model's daily limit per visitor is counted in Cloudflare's edge cache, per
+  data centre: a brake, not an exact count. The spending limit on the provider key is the
+  hard cap.
 - KV is eventually consistent: a change can take up to a minute to show everywhere.
 - The runtime runs `write` actions without a dialog, a known gap of the reference runtime.
   Here the writes only change what the page shows and fill in a form, and the visitor sees both.

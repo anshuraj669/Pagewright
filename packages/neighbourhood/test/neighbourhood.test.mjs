@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { buildIndex, readShop } from "../make-neighbourhood.mjs";
-// The built copy, because filters.js imports the Shop Kit modules from the site's kit/.
+// The built copy, because filters.js imports the Storefront Wright modules from the site's kit/.
 import { filtersToQuery, findShops, parseFilters, QUICK, quickIsOn, toggleQuick } from "../../../sites/neighbourhood/js/filters.js";
 
 const SITE = new URL("../../../sites/neighbourhood/", import.meta.url);

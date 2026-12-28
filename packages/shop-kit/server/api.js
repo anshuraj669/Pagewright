@@ -8,9 +8,11 @@
 //   rate:<what>:<ip> a counter that expires, to slow down guessing and spam (off when
 //                    SHOPKIT_LOCAL_DEV is "1", which only npm run serve sets)
 // Anyone can create an account; a site goes live the moment its owner publishes it.
+// /api/llm/v1/... is the site-paid model route (llm-proxy.js), which uses no storage.
 
 import { THEMES, checkBusiness } from "../js/business.js";
 import { draftToBusiness, slugFor } from "../js/draft.js";
+import { FREE_PATH, handleLlm } from "./llm-proxy.js";
 import { SESSION_SECONDS, cleanEmail, clearedCookie, hashPassword, passwordProblem, randomHex, sessionCookie, sessionToken, verifyPassword } from "./auth.js";
 
 const MAX_BODY = 200_000;
@@ -128,7 +130,8 @@ export function businessFromDraft(draft, id) {
 const routes = {
   async "POST signup"(request, env) {
     const body = await readJson(request);
-    await limit(env, request, "signup", 5, 3600);
+    // Generous enough for a room of judges or a class behind one network address.
+    await limit(env, request, "signup", 40, 3600);
     const email = cleanEmail(body.email);
     if (!email) throw new HttpError(400, "Enter a valid email address.", { field: "email" });
     const problem = passwordProblem(body.password);
@@ -145,7 +148,7 @@ const routes = {
 
   async "POST login"(request, env) {
     const body = await readJson(request);
-    await limit(env, request, "login", 20, 600);
+    await limit(env, request, "login", 40, 600);
     const email = cleanEmail(body.email);
     const user = email ? await getJson(env, `user:${email}`) : null;
     // The same message for an unknown email and a wrong password.
@@ -216,6 +219,8 @@ const routes = {
  */
 export async function handleApi(request, env) {
   const url = new URL(request.url);
+  // The site-paid model route needs no storage: it counts in the edge cache.
+  if (url.pathname === FREE_PATH || url.pathname.startsWith(`${FREE_PATH}/`)) return handleLlm(request, env ?? {});
   const route = routes[`${request.method} ${url.pathname.replace(/^\/api\/?/, "").replace(/\/$/, "")}`];
   if (!route) return reply(404, { error: "No such API." });
   if (!env?.SHOPKIT) return reply(503, { error: "Storage is not set up on this server." });

@@ -45,8 +45,9 @@ async function start() {
       originUrl: siteBase,
       sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
     });
-    // The same test as the runtime's "API key required" badge in runtime/ui.js.
-    const needsKey = !booted.engine.mockLLM && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
+    // The same test as the runtime's "API key required" badge in runtime/ui.js: no key is
+    // needed when the site pays for the model (llm_router.publisher_funded).
+    const needsKey = !booted.engine.mockLLM && !booted.engine.publisherFundedLLM && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
     status.parentElement.dataset.state = needsKey ? "setup" : "ready";
     if (needsKey) {
       status.textContent = "The assistant needs an AI provider key. The rest of the website works without one.";

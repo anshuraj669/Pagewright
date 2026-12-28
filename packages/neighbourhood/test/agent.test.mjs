@@ -57,7 +57,10 @@ test("agent: the manifest lists the page's eight tools, with a bridge and no pee
   assert.equal(manifest.actions.bridge, "./bridge/action-bridge.html");
   assert.deepEqual(manifest.allowed_peers, []);
   assert.equal(manifest.neighbourhood.shops, "./shops-index.json");
-  assert.equal(manifest.llm_router.base_url, "https://api.otari.ai/api/v1");
+  // The site pays for the model through its own route; a visitor's own key goes to Otari.
+  assert.equal(manifest.llm_router.base_url, `${new URL(index.page).origin}/api/llm/v1`);
+  assert.equal(manifest.llm_router.publisher_funded, true);
+  assert.equal(manifest.llm_router.byok_router, "https://api.otari.ai/api/v1");
 });
 
 test("agent: the built files match the index", async () => {

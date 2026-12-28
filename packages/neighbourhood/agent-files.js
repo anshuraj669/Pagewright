@@ -5,7 +5,9 @@ import { linksFor, manifestFor } from "../webmcp-agentify/src/codegen.js";
 
 export const FRONT_AGENT = "neighbourhood_helper";
 export const MODEL = "alibaba/qwen3.8-flash";
-export const ROUTER = "https://api.otari.ai/api/v1";
+/** Where a visitor's own key goes. The site pays by default, through its own /api/llm/v1. */
+export { BYOK_ROUTER as ROUTER } from "../shop-kit/server/llm-proxy.js";
+import { BYOK_ROUTER, freeRouter } from "../shop-kit/server/llm-proxy.js";
 /** The page's read tools: also shared with other sites through the action bridge. */
 export const READ_TOOLS = ["find_shops", "get_shop_details", "check_opening", "search_offerings", "get_answers"];
 /** The page's write tools: they change only what this page shows, and send nothing. */
@@ -125,10 +127,12 @@ export function manifestForHelper(index, primary = "#33507a") {
     frontAgent: FRONT_AGENT,
     description: descriptionFor(index),
     sampleQueries: sampleQueries(index),
-    router: ROUTER,
+    router: BYOK_ROUTER,
     primary,
   });
   manifest.brand = `${index.name} neighbourhood helper`;
+  // The site pays for visitors' model calls through its own route (llm-proxy.js).
+  manifest.llm_router = freeRouter(new URL(index.page).origin);
   manifest.networks[0].tags = ["agentified-website", "webmcp", "shop-kit", "neighbourhood"];
   manifest.neighbourhood = { kit: "shop-kit/0.2", name: index.name, timezone: index.timezone, shops: "./shops-index.json" };
   manifest.webmcp = {

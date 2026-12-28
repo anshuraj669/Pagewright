@@ -115,7 +115,7 @@ export async function handleShop(request, env) {
     // An unpublished shop's owner may still open the page itself, for the preview.
     if (!business && !(rest === "" && preview)) return notFound("This shop has not published its website yet.");
     if (business) {
-      const files = siteFiles(business);
+      const files = siteFiles(business, url.origin);
       if (Object.hasOwn(files, rest)) {
         const type = TYPES[rest.split(".").pop()] ?? "text/plain; charset=utf-8";
         return new Response(files[rest], {

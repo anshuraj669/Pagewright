@@ -97,7 +97,7 @@ function decide(body) {
   }
 
   if (sys.includes("You are the assistant on the website of ")) {
-    // A Shop Kit shop: on its own page, or called by another site (no booking tool then).
+    // A Storefront Wright shop: on its own page, or called by another site (no booking tool then).
     const latest = (prefix) => {
       const all = turn.filter((m) => m.role === "tool");
       for (let i = all.length - 1; i >= 0; i--) {

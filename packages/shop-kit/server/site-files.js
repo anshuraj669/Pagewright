@@ -10,10 +10,12 @@ import { manifestFor, networkNameFor, linksFor } from "../../webmcp-agentify/src
 import { parseHocon } from "../../../vendor/agentify-website/runtime/hocon.js";
 import { KIND_NOUNS } from "../js/business.js";
 import { allTags } from "../js/search.js";
+import { BYOK_ROUTER, freeRouter } from "./llm-proxy.js";
 
 export const FRONT_AGENT = "shop_assistant";
 export const MODEL = "alibaba/qwen3.8-flash";
-export const ROUTER = "https://api.otari.ai/api/v1";
+/** Where a visitor's own key goes. The site pays by default, through its own /api/llm/v1. */
+export const ROUTER = BYOK_ROUTER;
 
 /** The read tools every shop has, and the booking tool for shops that take bookings. */
 export const READ_TOOLS = ["get_shop_info", "check_opening", "search_offerings", "get_answers"];
@@ -52,8 +54,15 @@ export function descriptionFor(business) {
   return `Ask ${what}, a ${KIND_NOUNS[business.kind]} in ${business.area}: opening times, what it offers and prices, and the owner's answers to common questions${business.booking ? ", with help to book" : ""}.`;
 }
 
-/** The shop's agent-manifest.json. */
-export function manifestForShop(business) {
+/**
+ * The shop's agent-manifest.json.
+ *
+ * :param business: A checked business.
+ * :param origin: The site's address, such as https://shopkit-millbrook.pages.dev: the
+ *   assistant then runs on the site's own model route, with no key needed. Without it the
+ *   visitor brings their own key.
+ */
+export function manifestForShop(business, origin = "") {
   const network = networkFor(business);
   const manifest = manifestFor({ actions: toolsFor(business).map((name) => ({ name })) }, {
     siteName: business.name,
@@ -65,6 +74,7 @@ export function manifestForShop(business) {
     primary: /^#[0-9a-f]{6}$/i.test(business.theme?.primary ?? "") ? business.theme.primary : "#2f6b4f",
   });
   manifest.brand = business.name;
+  if (origin) manifest.llm_router = freeRouter(origin);
   manifest.networks[0].tags = ["agentified-website", "webmcp", "shop-kit", `kind-${business.kind}`];
   manifest.shop = {
     kit: "shop-kit/0.3",
@@ -97,7 +107,7 @@ export function hoconForShop(business) {
     ? "\n- Never give medical advice: do not diagnose, suggest medicines or doses, or say whether something is serious. Say the pharmacist or a doctor can help, and that in an emergency the visitor should call the local emergency number. You can still give the hours, services and prices."
     : "";
   const tools = toolsFor(business);
-  return `# ${plain(business.name)}: Shop Kit assistant. Made from business.json by
+  return `# ${plain(business.name)}: Storefront Wright assistant. Made from business.json by
 # packages/shop-kit/server/site-files.js when the owner publishes; edit the shop in the
 # dashboard, not this file. Published as ${network}.network.json.
 # The page tools (agent-manifest.json -> actions.agentTools): ${tools.join(", ")}.
@@ -175,11 +185,12 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
  * by the runtime's own parser, and the discovery and bridge files copy the manifest.
  *
  * :param business: A checked business.
+ * :param origin: The site's address, for the site-paid model route (see manifestForShop).
  * :return: {path: text}
  */
-export function siteFiles(business) {
+export function siteFiles(business, origin = "") {
   const network = networkFor(business);
-  const manifest = manifestForShop(business);
+  const manifest = manifestForShop(business, origin);
   const hocon = hoconForShop(business);
   return {
     "business.json": json(business),

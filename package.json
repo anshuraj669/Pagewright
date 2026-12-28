@@ -2,7 +2,7 @@
   "name": "shop-kit",
   "private": true,
   "type": "module",
-  "description": "Shop Kit: every local shop on one page. Owners add their shop with a form; residents find what's open, see each shop's details and prepare bookings, with an assistant that answers from the owners' own details. Includes webmcp-agentify, a reusable WebMCP -> Open Agentic Web adapter.",
+  "description": "Storefront Wright: every local shop on one page. Owners add their shop with a form; residents find what's open, see each shop's details and prepare bookings, with an assistant that answers from the owners' own details. Includes webmcp-agentify, a reusable WebMCP -> Open Agentic Web adapter.",
   "license": "Apache-2.0",
   "engines": {
     "node": ">=22"
@@ -12,13 +12,14 @@
     "build:public": "node packages/neighbourhood/make-neighbourhood.mjs --target public && node scripts/build.mjs --target public",
     "check": "node packages/neighbourhood/make-neighbourhood.mjs --check && node scripts/build.mjs --check",
     "test": "node --test \"packages/webmcp-agentify/test/*.test.mjs\" \"packages/shop-kit/test/*.test.mjs\" \"packages/neighbourhood/test/*.test.mjs\" \"examples/*/tests/*.test.mjs\"",
-    "serve": "wrangler pages dev sites/neighbourhood --port 8200 --ip localhost --kv SHOPKIT --binding SHOPKIT_LOCAL_DEV=1 --compatibility-date 2025-06-01",
+    "serve": "wrangler pages dev sites/neighbourhood --port 8200 --ip localhost --kv SHOPKIT --binding SHOPKIT_LOCAL_DEV=1 --binding LLM_UPSTREAM=http://127.0.0.1:8297/v1 --binding LLM_API_KEY=sk-test-site-key-9876 --compatibility-date 2025-06-01",
     "serve:static": "node vendor/agentify-website/scripts/serve_site.mjs sites/neighbourhood --port 8200 --open-as localhost",
     "scripted-llm": "node tools/e2e/scripted-llm.mjs",
     "e2e:find": "node tools/e2e/e2e-find.mjs",
     "e2e:dashboard": "node tools/e2e/e2e-dashboard.mjs",
     "e2e:assistant": "node tools/e2e/e2e-assistant.mjs",
     "e2e:shop-site": "node tools/e2e/e2e-shop-site.mjs",
+    "e2e:free-model": "node tools/e2e/e2e-free-model.mjs",
     "serve:example-guide": "node vendor/agentify-website/scripts/serve_site.mjs examples/renters-guide --port 8180 --open-as 127.0.0.1",
     "serve:example-library": "node vendor/agentify-website/scripts/serve_site.mjs examples/library --port 8181 --open-as localhost",
     "e2e:example": "node tools/e2e/e2e.mjs"

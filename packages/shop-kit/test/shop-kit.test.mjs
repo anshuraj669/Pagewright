@@ -1,4 +1,4 @@
-// Tests for Shop Kit: business.json checks, opening hours, search, booking and the
+// Tests for Storefront Wright: business.json checks, opening hours, search, booking and the
 // page's WebMCP tools. Run: node --test "packages/shop-kit/test/*.test.mjs"
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
