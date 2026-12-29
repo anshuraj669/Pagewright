@@ -4,7 +4,7 @@
 import { linksFor, manifestFor } from "../webmcp-agentify/src/codegen.js";
 
 export const FRONT_AGENT = "neighbourhood_helper";
-export const MODEL = "alibaba/qwen3.8-flash";
+export const MODEL = "google/gemini-3.5-flash-lite";
 /** Where a visitor's own key goes. The site pays by default, through its own /api/llm/v1. */
 export { BYOK_ROUTER as ROUTER } from "../shop-kit/server/llm-proxy.js";
 import { BYOK_ROUTER, freeRouter } from "../shop-kit/server/llm-proxy.js";

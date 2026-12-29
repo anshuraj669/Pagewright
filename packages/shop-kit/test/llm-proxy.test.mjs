@@ -44,6 +44,15 @@ test("llm route: forwards with the site's key only, sets max_tokens and streams 
   assert.equal(forwarded.user, undefined);
 });
 
+test("llm route: calls Gemini directly by default, with Google's name for the model", async (t) => {
+  const sent = fakeUpstream(t);
+  assert.equal((await call({ LLM_API_KEY: "k" }, { ip: "9.9.9.2" })).status, 200);
+  assert.equal(sent[0].url, "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
+  assert.equal(JSON.parse(sent[0].init.body).model, FREE_MODELS[0].replace("google/", ""));
+  await call({ LLM_API_KEY: "k", LLM_UPSTREAM: "https://router.example/v1" }, { ip: "9.9.9.2" });
+  assert.equal(JSON.parse(sent[1].init.body).model, FREE_MODELS[0]);
+});
+
 test("llm route: refuses other sites, no Origin, other models, big bodies and a missing key", async (t) => {
   const sent = fakeUpstream(t);
   const env = { LLM_API_KEY: "k" };

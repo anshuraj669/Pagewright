@@ -1,9 +1,6 @@
 # Storefront Wright
 
-**Like WordPress, but for the shops on your street: an owner creates an account, picks the
-template made for their kind of shop and makes it their own, fills in what customers ask about and presses Publish. Their shop gets its own
-website, live at once, with its own AI assistant that answers from the owner's words, and
-a place in the neighbourhood's directory.**
+**Like WordPress, but for the shops on your street: an owner creates an account, picks the template made for their kind of shop and makes it their own, fills in what customers ask about and presses Publish. Their shop gets its own website, live at once, with its own AI assistant that answers from the owner's words, and a place in the neighbourhood's directory.**
 
 An entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/),
 conforming to the [MVP Specification, Profile 0.3](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md).
@@ -169,7 +166,7 @@ browser ──► /                 the directory (static) ─── GET /api/sh
 | Public conforming `.json` agent network | each shop's `/s/<id>/<network>.network.json` and `agent-manifest.json`, and the directory's `millbrook_helper.network.json`; Neuro SAN HOCON data model, parsed by the reference parser; served with `Access-Control-Allow-Origin: *` |
 | Runtime that runs it in the browser | `runtime/`: the reference agentify-website runtime (nsDeploy-based), unmodified |
 | Interface to interact | the chat on every website and on the directory, **and** the pages themselves |
-| Interface to configure LLM and keys (BYOK) | ⚙ AI model settings in each chat: by default the site's own model (`alibaba/qwen3.8-flash`, paid for by the site, no key needed); or the visitor's key with Otari, OpenRouter, OpenAI or any OpenAI-compatible router |
+| Interface to configure LLM and keys (BYOK) | ⚙ AI model settings in each chat: by default the site's own model (`google/gemini-3.5-flash-lite`, paid for by the site, no key needed); or the visitor's key with Otari, OpenRouter, OpenAI or any OpenAI-compatible router |
 | Default inference (§4) | `/api/llm/v1` (`packages/shop-kit/server/llm-proxy.js`): adds the site's key from a server secret, only for the site's own pages and its one model, with `max_tokens` and a daily limit per visitor. The manifests say `publisher_funded: true`, with `byok_router` at Otari |
 | Interacts with the website | the WebMCP tools above, as `website_*` actions |
 | Is called by other agentic websites | every site's action bridge shares its reads with any site (`callerOrigins: ["*"]`); the calling site's runtime asks its visitor first |
@@ -206,7 +203,7 @@ anything vegan?"*
 ## Test
 
 ```shell
-npm test                    # 83 tests: the kit, the server (in-memory KV), the agent files
+npm test                    # 84 tests: the kit, the server (in-memory KV), the agent files
                             # against build_network.mjs, the directory, the adapter
 npm run check               # the reference build_network.mjs checks, without writing
 ```
@@ -240,9 +237,10 @@ One Cloudflare Pages project serves everything, with Pages Functions and one KV 
 2. Put the site's address in `sites.config.json` → `public` → `neighbourhood`, and your
    project name and KV id in `wrangler.toml` (it holds the demo's).
 3. The site's model key, so visitors can chat without one:
-   `npx wrangler pages secret put LLM_API_KEY` and paste an Otari key. Give that key a
-   spending limit (or only a little credit) at the provider: that is the hard cap. Optional
-   variables: `LLM_UPSTREAM` (another OpenAI-compatible provider) and `LLM_PER_VISITOR`
+   `npx wrangler pages secret put LLM_API_KEY` and paste a Gemini API key from
+   [Google AI Studio](https://aistudio.google.com/apikey). The hard cap is at the provider:
+   the free tier's limits, or a spending limit on a paid key. Optional variables:
+   `LLM_UPSTREAM` (another OpenAI-compatible provider, with its key) and `LLM_PER_VISITOR`
    (model calls per visitor per day, default 80). Without the secret the chat asks
    visitors for their own key.
 4. `npm run build:public`, then `npx wrangler pages deploy --branch main` from the

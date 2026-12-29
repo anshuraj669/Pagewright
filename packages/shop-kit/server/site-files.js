@@ -13,7 +13,7 @@ import { allTags } from "../js/search.js";
 import { BYOK_ROUTER, freeRouter } from "./llm-proxy.js";
 
 export const FRONT_AGENT = "shop_assistant";
-export const MODEL = "alibaba/qwen3.8-flash";
+export const MODEL = "google/gemini-3.5-flash-lite";
 /** Where a visitor's own key goes. The site pays by default, through its own /api/llm/v1. */
 export const ROUTER = BYOK_ROUTER;
 

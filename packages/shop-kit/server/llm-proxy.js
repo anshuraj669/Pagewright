@@ -4,9 +4,10 @@
 // server secret and streams the provider's reply back unchanged.
 //
 // Settings (Cloudflare Pages -> Settings -> Variables and secrets):
-//   LLM_API_KEY        the site's provider key (a secret). Without it the route answers
+//   LLM_API_KEY        the site's provider key (a secret): a Gemini API key, unless
+//                      LLM_UPSTREAM names another provider. Without it the route answers
 //                      503 and the chat tells visitors to add their own key.
-//   LLM_UPSTREAM       the provider's OpenAI-compatible base URL (default: hosted Otari)
+//   LLM_UPSTREAM       the provider's OpenAI-compatible base URL (default: Google's Gemini API)
 //   LLM_PER_VISITOR    model calls per visitor (IP address) per day (default 80)
 //
 // Limits, because the route's address is public in agent-manifest.json:
@@ -21,9 +22,9 @@
 export const FREE_PATH = "/api/llm/v1";
 export const BYOK_ROUTER = "https://api.otari.ai/api/v1";
 /** The one model the directory's and the shops' networks use. */
-export const FREE_MODELS = ["alibaba/qwen3.8-flash"];
+export const FREE_MODELS = ["google/gemini-3.5-flash-lite"];
 
-const DEFAULT_UPSTREAM = "https://api.otari.ai/api/v1";
+const GEMINI_UPSTREAM = "https://generativelanguage.googleapis.com/v1beta/openai";
 const MAX_BODY = 150_000;
 const MAX_TOKENS = 1200;
 const DAY = 86_400;
@@ -125,7 +126,10 @@ export async function handleLlm(request, env = {}) {
   if (typeof temperature === "number") forward.temperature = temperature;
   if (stream === true) forward.stream = true;
 
-  const upstream = String(env.LLM_UPSTREAM || DEFAULT_UPSTREAM).replace(/\/$/, "");
+  const upstream = String(env.LLM_UPSTREAM || GEMINI_UPSTREAM).replace(/\/$/, "");
+  // The networks name the model as routers do (google/<model>), so a visitor's own Otari or
+  // OpenRouter key can run it too. Google's own API takes the name without the vendor.
+  if (upstream === GEMINI_UPSTREAM) forward.model = model.replace(/^google\//, "");
   let response;
   try {
     // Only the site's key: nothing from the browser's own headers is forwarded.
