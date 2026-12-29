@@ -356,7 +356,9 @@ export function checkBusiness(data) {
   if (!contact.email && !contact.phone && !contact.whatsapp) errors.push({ field: "contact", message: "Add at least one way to reach the shop: email, phone or WhatsApp." });
 
   const booking = data.booking;
-  if (booking !== undefined) {
+  if (booking !== undefined && (!booking || typeof booking !== "object" || Array.isArray(booking))) {
+    errors.push({ field: "booking", message: "Fill in how bookings work, or leave booking out." });
+  } else if (booking !== undefined) {
     if (!BOOKING_CHANNELS.includes(booking.via)) {
       errors.push({ field: "booking.via", message: "Bookings must come by email, whatsapp or phone." });
     } else if (!contact[booking.via]) {

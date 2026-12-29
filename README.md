@@ -203,7 +203,7 @@ anything vegan?"*
 ## Test
 
 ```shell
-npm test                    # 84 tests: the kit, the server (in-memory KV), the agent files
+npm test                    # 188 tests: the kit, the server (in-memory KV), the agent files
                             # against build_network.mjs, the directory, the adapter
 npm run check               # the reference build_network.mjs checks, without writing
 ```

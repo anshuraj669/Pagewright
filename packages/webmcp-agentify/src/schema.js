@@ -92,10 +92,10 @@ function convert(schema, path, depth, notes, errors) {
     return null;
   }
   // exclusiveMinimum/Maximum (numeric form) -> inclusive bound on integers.
-  for (const [ex, inc, step] of [["exclusiveMinimum", "minimum", 1], ["exclusiveMaximum", "maximum", -1]]) {
+  for (const [ex, inc, inclusive] of [["exclusiveMinimum", "minimum", (n) => Math.floor(n) + 1], ["exclusiveMaximum", "maximum", (n) => Math.ceil(n) - 1]]) {
     if (typeof s[ex] === "number") {
       if (s.type === "integer" && s[inc] === undefined) {
-        s[inc] = Math.trunc(s[ex]) + step;
+        s[inc] = inclusive(s[ex]);
         notes.push(`${path}: ${ex} became ${inc} ${s[inc]}`);
       } else {
         notes.push(`${path}: ${ex} dropped (the tool must check it)`);
