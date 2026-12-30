@@ -6,8 +6,7 @@ import { App } from "./js/helper.js";
 export class AssistantMount {
   /** The first chat message once the resident has a key. */
   static get GREETING() {
-    const name = App?.index?.name ?? "the neighbourhood";
-    return `Hi! Tell me what you need in ${name}, like "vegan lunch open now" or "a pharmacy open late", and I'll find the shops that fit. I can open a shop's details and fill in its booking form, but you send any message yourself.`;
+    return `Hi! Tell me what you need, like "vegan lunch open now" or "a pharmacy open late", and I'll find the shops that fit. I can open a shop's details and fill in its booking form, but you send any message yourself.`;
   }
 
   /**

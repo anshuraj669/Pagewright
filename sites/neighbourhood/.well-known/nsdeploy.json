@@ -2,13 +2,13 @@
   "protocol": "nsdeploy-link/v1",
   "exports": [
     {
-      "network": "millbrook_helper",
+      "network": "local_shops_helper",
       "front_man": "neighbourhood_helper",
       "aliases": [
-        "millbrook_helper",
+        "local_shops_helper",
         "neighbourhood_helper"
       ],
-      "url": "millbrook_helper"
+      "url": "local_shops_helper"
     }
   ],
   "imports": [],

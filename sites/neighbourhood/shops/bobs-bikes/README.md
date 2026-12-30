@@ -11,7 +11,7 @@ Each mistake gets a message from `checkBusiness()`, the same check the "Add your
 | --- | --- |
 | `kind` | "bike shop" is not one of the kinds |
 | `area` | missing |
-| `timezone` | "Millbrook" is not a time zone |
+| `timezone` | "Demo Town" is not a time zone |
 | `hours.monday` | "monday" instead of "mon", and "9am-6pm" instead of a list of times |
 | `offerings[0].price` | "£8" is text, not a number |
 | `currency` | missing, though an item has a price |

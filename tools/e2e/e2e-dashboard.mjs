@@ -44,7 +44,7 @@ const expect = (ok, what) => {
 };
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true });
-const context = await browser.newContext({ viewport: { width: 1400, height: 950 } });
+const context = await browser.newContext({ viewport: { width: 1400, height: 950 }, permissions: ["geolocation"], geolocation: { latitude: 51.507351, longitude: -0.127758, accuracy: 12 } });
 const page = await context.newPage();
 const problems = [];
 page.on("pageerror", (e) => problems.push(`[pageerror] ${e.message}`));
@@ -90,8 +90,14 @@ await page.click('[data-move="booking:-1"]');
 expect((await page.getAttribute('.section-rows li:nth-child(4)', "data-section")) === "booking", "the owner moves Booking up a place");
 await page.fill('[data-path="tagline"]', "Bread from 7am");
 await page.fill('[data-path="about"]', "Sourdough and cakes, baked on Station Road every morning.");
-await page.fill('[data-path="address"]', "1 Station Road, Millbrook");
-await page.fill('[data-path="area"]', "Millbrook");
+await page.fill('[data-path="address"]', "1 Station Road, Demo Town");
+await page.fill('[data-path="area"]', "Demo Town");
+await page.fill('[data-path="location.lat"]', "north");
+await until(async () => /map position/.test(await page.textContent("#problems")));
+expect(/map position/.test(await page.textContent("#problems")), "a position that is not a number is explained");
+await page.click("#use-location");
+await until(async () => /filled in/.test(await page.textContent("#location-note")));
+expect((await page.inputValue('[data-path="location.lat"]')) === "51.50735" && (await page.inputValue('[data-path="location.lng"]')) === "-0.12776", "\"Use my current location\" fills in the shop's position");
 await page.click(".more-fields summary");
 await page.fill('[data-path="timezone"]', "Europe/London");
 await page.fill('[data-path="currency"]', "GBP");

@@ -6,6 +6,7 @@ import { KINDS } from "../kit/business.js";
 import { dateText, localNow, statusAt, upcomingClosures, weekHours } from "../kit/hours.js";
 import { sharedTools } from "../kit/shared-tools.js";
 import { findShops, LATE } from "./filters.js";
+import { NEARBY_KM, distanceText } from "./near.js";
 
 /** The most shops one find_shops call returns. */
 export const MAX_RESULTS = 5;
@@ -23,7 +24,7 @@ function filterSchema(index) {
       open: { type: "string", enum: ["now", "late"], description: "\"now\": open at the moment asked about. \"late\": still open at 22:00 that day." },
       kind: { type: "string", enum: kinds, description: `Only one kind of shop: ${kinds.map((k) => `${k} (${KINDS[k]})`).join(", ")}.` },
       can_book: { type: "boolean", description: "Only shops that take bookings." },
-      day: { type: "string", format: "date", description: `YYYY-MM-DD in ${index.name}'s local time, within the next 7 days. Leave out for now.` },
+      day: { type: "string", format: "date", description: "YYYY-MM-DD in local time, within the next 7 days. Leave out for now." },
       time: { type: "string", pattern: TIME, description: "HH:MM local time on that day. Needs day." },
     },
   };
@@ -95,29 +96,36 @@ function perShop(index, name, title, description, now) {
  *
  * :param index: The parsed shops-index.json.
  * :param now: Gives the current moment.
+ * :param near: Gives the visitor's {lat, lng}, or null. Results carry distances only; the
+ *   position itself never leaves the page.
  * :return: WebMCP tool objects.
  */
-export function readTools(index, now = () => new Date()) {
+export function readTools(index, now = () => new Date(), near = () => null) {
   return [
     {
       name: "find_shops",
       title: "Find shops",
-      description: `Find shops in ${index.name} that fit what the resident wants: words to look for, open now or late, a kind of shop, bookable, or another day and time. Every word must fit the shop. Returns the best ${MAX_RESULTS}, open ones first, with matching items and prices in the owners' own words and each shop's link. Changes nothing.`,
+      description: `Find local shops that fit what the resident wants: words to look for, open now or late, a kind of shop, bookable, or another day and time. Every word must fit the shop. Returns the best ${MAX_RESULTS}, nearest and open ones first, with the distance when the resident has shared their location, matching items and prices in the owners' own words and each shop's link. Changes nothing.`,
       inputSchema: filterSchema(index),
       annotations: { readOnlyHint: true },
       execute: (args = {}) => {
         const filters = argsToFilters(args);
-        const { moment, results } = findShops(index, filters, now());
+        const position = near();
+        const { moment, results, farAway } = findShops(index, filters, now(), { near: position });
         return {
           ok: true,
           when: `${moment.now ? "now, " : ""}${dateText(moment.date)} at ${clock(moment.minutes)} (${index.timezone})`,
           date: moment.date,
+          location: position ? `shared: shops within ${NEARBY_KM} km` : "not shared: shops everywhere",
           count: results.length,
-          shops: results.slice(0, MAX_RESULTS).map(({ shop, status, late, items, answer }) => ({
+          shops: results.slice(0, MAX_RESULTS).map(({ shop, status, late, items, answer, km }) => ({
             name: shop.business.name,
+            ...(shop.demo ? { demo: true } : {}),
+            ...(km === null ? {} : { distance: distanceText(km) }),
             kind: KINDS[shop.business.kind],
             address: shop.business.address,
             status: status.text,
+            ...(shop.business.timezone === index.timezone ? {} : { timezone: shop.business.timezone }),
             open: status.open,
             open_after_10pm: late,
             ...(items.length ? { matches: items.map((i) => ({ name: i.name, ...(i.price ? { price: i.price } : {}), ...(i.description ? { description: i.description } : {}) })) } : {}),
@@ -126,6 +134,7 @@ export function readTools(index, now = () => new Date()) {
             link: shop.link,
           })),
           ...(results.length > MAX_RESULTS ? { more: results.length - MAX_RESULTS } : {}),
+          ...(farAway ? { further_away: farAway } : {}),
           ...(results.length ? {} : { tip: "No shop fits every word and filter. Try fewer words, or another time." }),
         };
       },
@@ -133,21 +142,22 @@ export function readTools(index, now = () => new Date()) {
     {
       name: "get_shop_details",
       title: "Read one shop's details",
-      description: `Read one ${index.name} shop's details from its owner's business.json: opening hours for the week, closures, contact, how to book, and the questions its owner answers. Changes nothing.`,
+      description: `Read one shop's details from its owner's business.json: opening hours for the week, closures, contact, how to book, and the questions its owner answers. Changes nothing.`,
       inputSchema: { type: "object", properties: { shop: SHOP }, required: ["shop"] },
       annotations: { readOnlyHint: true },
       execute: ({ shop } = {}) => {
         const found = shopByName(index, shop);
         if (!found) return unknownShop(index, shop);
         const b = found.business;
-        const local = localNow(index.timezone, now());
+        const local = localNow(b.timezone, now());
         return {
           ok: true,
           name: b.name,
+          ...(found.demo ? { demo: true } : {}),
           kind: KINDS[b.kind],
           ...(b.tagline ? { tagline: b.tagline } : {}),
           address: b.address,
-          today: `${local.date} (${dateText(local.date)}), ${local.time} ${index.timezone}`,
+          today: `${local.date} (${dateText(local.date)}), ${local.time} ${b.timezone}`,
           status_now: statusAt(b, local.date, local.minutes).text,
           open_after_10pm_tonight: statusAt(b, local.date, LATE).open,
           week_hours: weekHours(b).map((d) => `${d.name}: ${d.text}`),
@@ -160,7 +170,7 @@ export function readTools(index, now = () => new Date()) {
       },
     },
     perShop(index, "check_opening", "Check if a shop is open",
-      `Check whether one ${index.name} shop is open now, or at a date and time in local time, with its closing or next opening time. Changes nothing. Never work out opening times yourself: use this tool.`, now),
+      `Check whether one shop is open now, or at a date and time in local time, with its closing or next opening time. Changes nothing. Never work out opening times yourself: use this tool.`, now),
     perShop(index, "search_offerings", "Search what a shop offers",
       "Search one shop's list of what it offers, with prices and tags (such as vegan or while-you-wait), as the owner wrote it. Changes nothing. Leave the query empty to list everything. Quote names and prices only from this tool.", now),
     perShop(index, "get_answers", "Find a shop owner's answers",
@@ -171,7 +181,7 @@ export function readTools(index, now = () => new Date()) {
 /**
  * Every tool of the page: the reads, plus the three that change what the page shows.
  *
- * :param helper: {index, now, show(filters) -> count, openShop(id) -> card or null}.
+ * :param helper: {index, now, near: the visitor's position or null, show(filters) -> count, openShop(id) -> card or null}.
  * :return: WebMCP tool objects.
  */
 export function pageTools(helper) {
@@ -179,7 +189,7 @@ export function pageTools(helper) {
   const write = { readOnlyHint: false, consequentialHint: false };
   const booking = index.shops.some((s) => s.business.booking);
   return [
-    ...readTools(index, helper.now),
+    ...readTools(index, helper.now, () => helper.near ?? null),
     {
       name: "show_on_page",
       title: "Show shops on the page",

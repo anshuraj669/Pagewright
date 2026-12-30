@@ -1,6 +1,6 @@
 {
   "version": 1,
   "networks": {
-    "millbrook_helper": {}
+    "local_shops_helper": {}
   }
 }

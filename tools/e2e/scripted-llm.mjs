@@ -65,8 +65,8 @@ function decide(body) {
     const last = turn.filter((m) => m.role === "tool").at(-1)?.content || "";
     return { content: `The Wrenford Renters' Guide says: ${last.slice(0, 600)}\n\nI can also book you a free legal clinic place on Thursday.` };
   }
-  if (sys.includes("You are the neighbourhood helper on the ")) {
-    // The neighbourhood page's assistant: find shops and show them on the page, or read one
+  if (sys.includes("You are the helper on a page of local shops.")) {
+    // The directory's assistant: find shops and show them on the page, or read one
     // shop's details and prepare a booking in its form on the page.
     const latest = (test) => {
       for (const m of turn.filter((x) => x.role === "tool").reverse()) {

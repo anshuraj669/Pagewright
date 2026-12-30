@@ -15,7 +15,7 @@ export const WRITE_TOOLS = ["show_on_page", "open_shop", "prepare_booking"];
 export const PAGE_TOOLS = [...READ_TOOLS, ...WRITE_TOOLS];
 
 /**
- * The network name, from the neighbourhood's name: "Millbrook" -> millbrook_helper.
+ * The network name, from the directory's name: "Local shops" -> local_shops_helper.
  */
 export function helperNetwork(index) {
   const slug = index.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
@@ -25,9 +25,9 @@ export function helperNetwork(index) {
 const q = (value) => JSON.stringify(value);
 const plain = (s) => String(s).replace(/[{}]/g, "").replace(/\s+/g, " ").trim();
 
-export function sampleQueries(index) {
+export function sampleQueries() {
   return [
-    `What's open in ${index.name} right now?`,
+    "What's open near me right now?",
     "Where can I get a vegan lunch?",
     "Is there a pharmacy open late tonight?",
     "Book a table for 2 at Corner Café on Saturday at 11:00",
@@ -35,8 +35,8 @@ export function sampleQueries(index) {
   ];
 }
 
-export function descriptionFor(index) {
-  return `The ${index.name} neighbourhood helper: finds which local shops are open and what they offer, answers from each shop owner's own details, and fills in a shop's booking form for you.`;
+export function descriptionFor() {
+  return `The local shops helper: finds which shops near you are open and what they offer, answers from each shop owner's own details, and fills in a shop's booking form for you.`;
 }
 
 /**
@@ -46,16 +46,15 @@ export function descriptionFor(index) {
  * :return: The HOCON text.
  */
 export function hoconForHelper(index) {
-  const area = plain(index.name);
   const names = index.shops.map((s) => plain(s.business.name)).join(", ") || "none yet";
   const health = index.shops.some((s) => s.business.kind === "health");
-  return `# ${area} neighbourhood helper. Generated from shops-index.json by
+  return `# Local shops helper. Generated from shops-index.json by
 # packages/neighbourhood/make-neighbourhood.mjs; edit neighbourhood.members.json and the
 # shops' business.json files, not this file.
 {
     "metadata": {
-        "description": ${q(descriptionFor(index))},
-        "sample_queries": ${q(sampleQueries(index))}
+        "description": ${q(descriptionFor())},
+        "sample_queries": ${q(sampleQueries())}
     },
 
     "llm_config": {
@@ -66,8 +65,6 @@ export function hoconForHelper(index) {
 
     "commondefs": {
         "replacement_strings": {
-            "area": ${q(area)},
-
             "grounding_rules": """
 Facts about shops come only from website_* tool results: the owners' own details. Quote names, prices, times and answers exactly as the tools give them. Never work out opening times yourself: use website_find_shops or website_check_opening. Never suggest a shop the tools did not return. If a fact is missing, say you do not know and give the shop's link.
 Reading tool results:
@@ -86,7 +83,7 @@ Never give medical advice: do not diagnose, suggest medicines or doses, or say w
         {
             "name": ${q(FRONT_AGENT)},
             "function": {
-                "description": ${q(`The ${area} neighbourhood helper: finds local shops that are open and offer what the resident wants, answers from each owner's own details, and gives each shop's link.`)},
+                "description": ${q(`The local shops helper: finds shops that are open and offer what the resident wants, answers from each owner's own details, and gives each shop's link.`)},
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -99,10 +96,12 @@ Never give medical advice: do not diagnose, suggest medicines or doses, or say w
                 }
             },
             "instructions": """
-You are the neighbourhood helper on the ${area} page. It lists every local shop: ${names}. You help residents find what is open, who has what, and how to reach or book a shop.
+You are the helper on a page of local shops. It lists the shops whose owners published a website, and ${index.shops.length} made-up demo shops: ${names}. You help residents find what is open, who has what, and how to reach or book a shop.
 {grounding_rules}
 How to work:
 - To find shops, call website_find_shops. Put the thing they want in query, in a few words ("vegan lunch", "car key", "flu jab"); set open to "now" when they ask what is open now and "late" for late tonight; set day and time when they name another time. It gives the local date and time. Then call website_show_on_page with the same filters, so the page lists the same shops.
+- Distances: when the resident has shared their location with the page, website_find_shops gives the nearest shops and how far each one is. You never see the location itself. When it says the location is not shared and they ask for something nearby, tell them to press \"Use my location\" above the list. Never guess a distance or where a shop is.
+- A result with demo true is a made-up shop that shows how the page works. Say it is a demo when you suggest it, and never call it nearby.
 - If no shop fits, say so and suggest fewer words or another time.
 - About one shop: website_get_shop_details for hours, closures, contact and how to book; website_check_opening for another day or time; website_search_offerings for its items and prices; website_get_answers for the owner's answers to common questions. Call website_open_shop so the resident sees that shop's details on the page.
 - Booking: get the shop, the date, the time and the name to book under, and the number of people when the shop asks for it, from the resident; never invent them. Then call website_prepare_booking. It opens the shop's booking form on the page, fills it in and refuses times when the shop is closed. Nothing is sent: tell the resident to check the message on the page and press its button to send it from their own email, WhatsApp or phone, and that the shop replies to confirm. Never say the booking is made.
@@ -122,15 +121,15 @@ When another website's assistant calls you, you only have website_find_shops, we
 export function manifestForHelper(index, primary = "#33507a") {
   const network = helperNetwork(index);
   const manifest = manifestFor({ actions: PAGE_TOOLS.map((name) => ({ name })) }, {
-    siteName: `${index.name} neighbourhood helper`,
+    siteName: "Local shops helper",
     networkName: network,
     frontAgent: FRONT_AGENT,
-    description: descriptionFor(index),
-    sampleQueries: sampleQueries(index),
+    description: descriptionFor(),
+    sampleQueries: sampleQueries(),
     router: BYOK_ROUTER,
     primary,
   });
-  manifest.brand = `${index.name} neighbourhood helper`;
+  manifest.brand = "Local shops helper";
   // The site pays for visitors' model calls through its own route (llm-proxy.js).
   manifest.llm_router = freeRouter(new URL(index.page).origin);
   manifest.networks[0].tags = ["agentified-website", "webmcp", "shop-kit", "neighbourhood"];

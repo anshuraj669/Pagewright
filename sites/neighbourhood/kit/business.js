@@ -13,7 +13,7 @@ export const KINDS = {
   other: "Other",
 };
 
-/** Each kind as a noun for sentences, such as "a repair shop in Millbrook". */
+/** Each kind as a noun for sentences, such as "a repair shop". */
 export const KIND_NOUNS = {
   cafe: "café",
   restaurant: "restaurant",
@@ -167,6 +167,20 @@ export function isRealDate(value) {
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 }
 
+/** Whether a value is a map position: {lat, lng} in degrees. */
+export function isPosition(value) {
+  const within = (n, max) => typeof n === "number" && Number.isFinite(n) && Math.abs(n) <= max;
+  return Boolean(value) && typeof value === "object" && within(value.lat, 90) && within(value.lng, 180);
+}
+
+/** A map of where a business is: its position when the owner set one, else its address. */
+export function mapLink(business) {
+  const at = business.location;
+  return isPosition(at)
+    ? `https://www.openstreetmap.org/?mlat=${at.lat}&mlon=${at.lng}#map=17/${at.lat}/${at.lng}`
+    : `https://www.openstreetmap.org/search?query=${encodeURIComponent(business.address)}`;
+}
+
 function isZone(zone) {
   try {
     new Intl.DateTimeFormat("en", { timeZone: zone });
@@ -278,6 +292,7 @@ export function checkBusiness(data) {
   text(errors, data.about, "about", "About the shop", { max: 1200, required: false });
   text(errors, data.address, "address", "The address", { min: 3, max: 200 });
   text(errors, data.area, "area", "The area or neighbourhood", { min: 2, max: 60 });
+  if (data.location !== undefined && !isPosition(data.location)) errors.push({ field: "location", message: "The map position needs a latitude from -90 to 90 and a longitude from -180 to 180, like 51.5072 and -0.1276. Leave both empty if you don't want to show one." });
   if (typeof data.timezone !== "string" || !isZone(data.timezone)) errors.push({ field: "timezone", message: "The time zone must be a place name such as Europe/London or Asia/Kolkata." });
   if (data.currency !== undefined && !isCurrency(data.currency)) errors.push({ field: "currency", message: "The currency must be a 3-letter code such as GBP, EUR or INR." });
   if (data.locale !== undefined && typeof data.locale !== "string") errors.push({ field: "locale", message: "The language must be a code such as en-GB." });

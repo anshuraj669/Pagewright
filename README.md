@@ -9,13 +9,13 @@ conforming to the [MVP Specification, Profile 0.3](https://github.com/cognizant-
 
 | | |
 | --- | --- |
-| **The Millbrook directory**: find a shop, see what's open, book, or create your shop's website | `/` |
+| **The directory**: find a shop near you, see what's open, book, or create your shop's website | `/` |
 | **Each shop's own website**, in its owner's design, with its own assistant | `/s/<shop>/`, such as `/s/corner-cafe/` |
 | **The owners' dashboard**: sign up, design, edit, preview, publish | `/dashboard/` |
 | **webmcp-agentify**: the reusable WebMCP → open agentic web adapter | `packages/webmcp-agentify/` |
 | **Scripted-model e2e harness**: test any agentic site with no API key | `tools/e2e/` |
 
-Millbrook and its shops are made up. Every name, address and number in the demo is fictional.
+The three built-in shops are made up and marked "Demo". Every name, address and number in them is fictional. (The live address still has the project's first name, Millbrook, in it.)
 
 ## The problem
 
@@ -57,8 +57,13 @@ pharmacy open late tonight?*
 - **Each website has its own assistant.** Publishing makes the shop's own agent network,
   manifest and discovery files from its details. Visitors ask it about hours, prices and
   questions, and it fills in the website's booking form for them to send.
-- **The neighbourhood directory** lists every shop: the built-in demo shops and every
-  published website, open ones first. It has a plain-words search, quick filters ("Open
+- **The directory shows the shops near the visitor.** The page asks the browser for the
+  visitor's location, then lists the published shops within 25 km, nearest first with their
+  distance, and the built-in demo shops below them. Without a location it lists every shop.
+  The position stays in the browser's memory: it is never saved or sent, and the assistant
+  is told distances only. Owners set their shop's position in the dashboard with "Use my
+  current location" or by typing it; no address is sent to a lookup service. Each shop's
+  opening is worked out in its own time zone. It has a plain-words search, quick filters ("Open
   now", "Open after 10pm", "Vegan", "Step-free", "Can book"…), kinds of shop and another day
   and time, plus an assistant that searches all shops and books on the page. Each shop links
   to its website.
@@ -69,7 +74,7 @@ pharmacy open late tonight?*
 | --- | --- | --- |
 | **Corner Café** (`/s/corner-cafe/`) | Market | vegan options, cake orders, booking by email |
 | **Corner Keys** (`/s/corner-keys/`) | Workshop | a lunch break, a Christmas break, while-you-wait jobs, booking by WhatsApp |
-| **Millbrook Late Pharmacy** (`/s/late-pharmacy/`) | Clinic | open until midnight, until 2am at weekends; booking by phone; its assistant never gives medical advice |
+| **Late Pharmacy** (`/s/late-pharmacy/`) | Clinic | open until midnight, until 2am at weekends; booking by phone; its assistant never gives medical advice |
 | **Bob's Bikes** | | 7 mistakes in its `business.json`, so the directory shows it as "waiting to join", with every reason |
 
 Create an account in the dashboard to make a fourth, in any of the eight templates.
@@ -99,7 +104,7 @@ writes byte-for-byte the files the server serves. Owner text only ever goes into
 values, never into the network's structure. Each website's action bridge shares the four
 reads with any other site.
 
-**The directory** publishes `millbrook_helper`, with eight tools: `find_shops`,
+**The directory** publishes `local_shops_helper`, with eight tools: `find_shops`,
 `get_shop_details`, `check_opening`, `search_offerings`, `get_answers` (reads, shared
 with other sites through its bridge), and `show_on_page`, `open_shop`, `prepare_booking`
 (writes that change only what the page shows).
@@ -163,7 +168,7 @@ browser ──► /                 the directory (static) ─── GET /api/sh
 
 | Requirement | Where |
 | --- | --- |
-| Public conforming `.json` agent network | each shop's `/s/<id>/<network>.network.json` and `agent-manifest.json`, and the directory's `millbrook_helper.network.json`; Neuro SAN HOCON data model, parsed by the reference parser; served with `Access-Control-Allow-Origin: *` |
+| Public conforming `.json` agent network | each shop's `/s/<id>/<network>.network.json` and `agent-manifest.json`, and the directory's `local_shops_helper.network.json`; Neuro SAN HOCON data model, parsed by the reference parser; served with `Access-Control-Allow-Origin: *` |
 | Runtime that runs it in the browser | `runtime/`: the reference agentify-website runtime (nsDeploy-based), unmodified |
 | Interface to interact | the chat on every website and on the directory, **and** the pages themselves |
 | Interface to configure LLM and keys (BYOK) | ⚙ AI model settings in each chat: by default the site's own model (`google/gemini-3.5-flash-lite`, paid for by the site, no key needed); or the visitor's key with Otari, OpenRouter, OpenAI or any OpenAI-compatible router |
@@ -203,7 +208,7 @@ anything vegan?"*
 ## Test
 
 ```shell
-npm test                    # 188 tests: the kit, the server (in-memory KV), the agent files
+npm test                    # 204 tests: the kit, the server (in-memory KV), the agent files
                             # against build_network.mjs, the directory, the adapter
 npm run check               # the reference build_network.mjs checks, without writing
 ```
@@ -215,6 +220,7 @@ npm run serve &             # the site and server on :8200
 npm run scripted-llm &      # OpenAI-compatible scripted model on :8297
 export CHROME_PATH=/usr/bin/google-chrome
 npm run e2e:find            # the directory: filters, quick buttons, details and booking
+npm run e2e:nearby          # the directory with a location: distances, time zones, refusals
 npm run e2e:dashboard       # sign up, design, preview, publish, live site, listed, log in, offline
 npm run e2e:assistant       # the directory's assistant: find, show, book; the key
 npm run e2e:shop-site       # a shop website and its own assistant: answers, booking; the key

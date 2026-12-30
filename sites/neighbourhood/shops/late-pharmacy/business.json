@@ -1,12 +1,12 @@
 {
   "version": 1,
   "id": "late-pharmacy",
-  "name": "Millbrook Late Pharmacy",
+  "name": "Late Pharmacy",
   "kind": "health",
   "tagline": "Open until midnight every day, and until 2am at weekends",
-  "about": "An independent pharmacy on the High Street with a pharmacist on duty whenever we're open. We dispense prescriptions, give vaccinations and offer free health checks.\n\nThe website and its assistant can tell you our hours and services, but they can't give medical advice. For that, ask the pharmacist or call 111. In an emergency, call 999.\n\nMillbrook is a made-up neighbourhood: this pharmacy is a demo of Storefront Wright.",
-  "address": "88 High Street, Millbrook",
-  "area": "Millbrook",
+  "about": "An independent pharmacy on the High Street with a pharmacist on duty whenever we're open. We dispense prescriptions, give vaccinations and offer free health checks.\n\nThe website and its assistant can tell you our hours and services, but they can't give medical advice. For that, ask the pharmacist or call 111. In an emergency, call 999.\n\nThis is a made-up pharmacy: a demo of Storefront Wright.",
+  "address": "88 High Street, Demo Town",
+  "area": "Demo Town",
   "timezone": "Europe/London",
   "currency": "GBP",
   "locale": "en-GB",
@@ -24,7 +24,7 @@
   ],
   "offerings": [
     { "name": "NHS prescriptions", "description": "Bring your paper prescription, or ask your GP to send it to us. Most are ready within 20 minutes.", "tags": ["prescriptions"] },
-    { "name": "Repeat prescription collection", "price": 0, "description": "We collect repeat prescriptions from Millbrook Surgery for you.", "tags": ["prescriptions"] },
+    { "name": "Repeat prescription collection", "price": 0, "description": "We collect repeat prescriptions from the local surgery for you.", "tags": ["prescriptions"] },
     { "name": "Flu vaccination", "price": 16, "description": "Free on the NHS if you're eligible. Walk in or book a time.", "tags": ["vaccinations"] },
     { "name": "Travel vaccinations", "price": 40, "priceFrom": true, "description": "Book at least four weeks before you travel.", "tags": ["vaccinations", "travel"] },
     { "name": "Blood pressure check", "price": 0, "description": "Free, in our private consultation room.", "tags": ["health-check"] },
@@ -42,7 +42,7 @@
   ],
   "contact": {
     "phone": "+44 20 7946 0789",
-    "email": "pharmacy@millbrooklate.example"
+    "email": "hello@latepharmacy.example"
   },
   "booking": {
     "via": "phone",

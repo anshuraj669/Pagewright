@@ -5,6 +5,7 @@
 import { CORNERS, DAYS, DAY_NAMES, FONTS, HERO_LAYOUTS, HIDEABLE, KINDS, LIMITS, OFFER_LAYOUTS, SECTIONS, TEMPLATE_FOR_KIND, THEMES, checkBusiness } from "../kit/business.js";
 import { blank, businessToDraft, draftToBusiness, emptyDraft, formField, slugFor, templateDesign } from "../kit/draft.js";
 import { el } from "./details.js";
+import { askPosition } from "./near.js";
 const ENV = {
   timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Europe/London",
   locale: navigator.language || "en-GB",
@@ -357,6 +358,28 @@ export { celebrate };
 
 // --- start -----------------------------------------------------------------------
 
+/** Fill in the shop's position from where the owner is now. */
+async function useLocation() {
+  const button = q("#use-location");
+  const note = q("#location-note");
+  button.disabled = true;
+  note.textContent = "Finding your position… Your browser may ask you first.";
+  const { near, accuracy, problem } = await askPosition(undefined, { enableHighAccuracy: true, maximumAge: 0 });
+  button.disabled = false;
+  if (!near) {
+    note.textContent = problem === "denied"
+      ? "Your browser is not sharing your location. Allow it for this site, or type the numbers."
+      : "Your position could not be found. You can type the numbers instead.";
+    return;
+  }
+  for (const [key, value] of Object.entries(near)) {
+    const input = q(`[data-path="location.${key}"]`);
+    input.value = value.toFixed(5);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  note.textContent = `Position filled in, to within about ${Math.max(1, Math.round(accuracy))} metres.${accuracy > 200 ? " That is a rough guess: a phone is usually more exact." : ""}`;
+}
+
 async function loadExample() {
   const response = await fetch(new URL("../shops/corner-cafe/business.json", import.meta.url));
   const example = businessToDraft(await response.json(), ENV);
@@ -390,6 +413,7 @@ export function startForm(options = {}) {
 
   q("#zones").append(...(Intl.supportedValuesOf?.("timeZone") ?? [ENV.timezone]).map((z) => el("option", { value: z })));
   q("#load-example").addEventListener("click", loadExample);
+  q("#use-location").addEventListener("click", useLocation);
   q("#start-over").addEventListener("click", () => {
     if (!confirm("Clear the form and start again? Your published website stays as it is until you publish again.")) return;
     draft = freshDraft();

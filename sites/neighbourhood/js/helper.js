@@ -9,6 +9,7 @@ import { dateText, localNow, statusAt } from "../kit/hours.js";
 import { el, shopCard, thenText } from "./details.js";
 import { filtersToQuery, findShops, momentOf, parseFilters, pickableDays, QUICK, quickIsOn, toggleQuick } from "./filters.js";
 import { pageTools } from "./helper-tools.js";
+import { NEARBY_KM, askPosition } from "./near.js";
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -19,9 +20,21 @@ function clock() {
   return () => (at && !Number.isNaN(at.getTime()) ? new Date(at) : new Date());
 }
 
+/** Remembers only that the visitor chose to see every shop, never where they are. */
+const NEAR_OFF = "shops-near-off";
+const remember = {
+  get off() { try { return localStorage.getItem(NEAR_OFF) === "1"; } catch { return false; } },
+  set off(value) { try { if (value) localStorage.setItem(NEAR_OFF, "1"); else localStorage.removeItem(NEAR_OFF); } catch { /* storage is blocked */ } },
+};
+
 class Helper {
   constructor(index) {
     this.index = index;
+    // Days and "now" in the filters are the visitor's own.
+    index.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || index.timezone;
+    /** The visitor's position, or null. In memory only. */
+    this.near = null;
+    this.nearState = "off";
     this.now = clock();
     this.filters = parseFilters(location.search);
     this.openId = new URLSearchParams(location.search).get("shop") || "";
@@ -29,8 +42,6 @@ class Helper {
   }
 
   start() {
-    document.title = `${this.index.name}: every local shop on one page · Storefront Wright`;
-    $("#title").textContent = `Shops in ${this.index.name}`;
     $("#about").textContent = this.index.about ?? "";
     this.buildControls();
     this.renderNotListed();
@@ -41,6 +52,62 @@ class Helper {
     setInterval(() => { this.renderStats(); if (!this.filters.day) this.refreshStatuses(); }, 60_000);
     window.addEventListener("hashchange", () => this.showView());
     this.showView();
+    $("#near-button").addEventListener("click", () => (this.near ? this.showEverywhere() : this.locate()));
+    this.renderNear();
+    if (!remember.off) this.locate();
+  }
+
+  /** The shops that fit some filters, for this visitor. */
+  find(filters = this.filters) {
+    return findShops(this.index, filters, this.now(), { near: this.near, keep: this.openId });
+  }
+
+  /** Ask the browser for the visitor's position, then list the shops near them. */
+  async locate() {
+    if (this.nearState === "asking") return;
+    this.nearState = "asking";
+    this.renderNear();
+    const { near, problem } = await askPosition();
+    this.near = near ?? null;
+    this.nearState = near ? "on" : problem;
+    if (near) {
+      remember.off = false;
+      this.render({ keepOpen: true });
+      this.renderStats();
+    }
+    this.renderNear();
+  }
+
+  /** Stop using the visitor's position and list every shop. */
+  showEverywhere() {
+    this.near = null;
+    this.nearState = "off";
+    remember.off = true;
+    this.render({ keepOpen: true });
+    this.renderStats();
+    this.renderNear();
+  }
+
+  /** The line above the list that says whose shops these are, and its button. */
+  renderNear() {
+    const on = this.nearState === "on";
+    const { farAway, results } = this.find(parseFilters(""));
+    const close = results.some((r) => r.km !== null && r.km <= NEARBY_KM);
+    const text = {
+      asking: "Finding the shops near you… Your browser may ask you first.",
+      on: close
+        ? `Showing shops within ${NEARBY_KM} km of you, nearest first.`
+        : `No shop within ${NEARBY_KM} km of you has joined yet. ${results.some((r) => !r.shop.demo) ? "These shops have not set their position." : "The demo shops below show how it works."}`,
+      off: "Showing shops everywhere.",
+      denied: "Showing shops everywhere, because your browser is not sharing your location. To see the shops near you, allow location for this site in your browser, then try again.",
+      failed: "Showing shops everywhere, because your location could not be found.",
+      unsupported: "Showing shops everywhere, because this browser cannot share a location.",
+    }[this.nearState];
+    $("#title").textContent = on && close ? "Shops near you" : "Local shops";
+    $("#near-text").textContent = on && farAway ? `${text} ${farAway === 1 ? "1 shop is" : `${farAway} shops are`} further away.` : text;
+    $("#near-button").textContent = on ? "Show shops everywhere" : "Use my location";
+    $("#near-button").disabled = this.nearState === "asking";
+    $("#near-button").hidden = this.nearState === "unsupported";
   }
 
   /** Show "Find a shop" or "Add your shop", from the address's #find or #add. */
@@ -98,7 +165,7 @@ class Helper {
   show(filters) {
     if (location.hash === "#add") location.hash = "#find";
     this.update(filters);
-    return findShops(this.index, this.filters, this.now()).results.length;
+    return this.find().results.length;
   }
 
   update(filters) {
@@ -119,10 +186,18 @@ class Helper {
     for (const q of QUICK) document.querySelector(`[data-quick="${q.id}"]`).setAttribute("aria-pressed", String(quickIsOn(q, this.filters)));
   }
 
-  render() {
+  /**
+   * Draw the list for the filters.
+   *
+   * :param options: {keepOpen: move an open card instead of drawing it again, so a
+   *   half-written booking is not lost when the visitor's position arrives}
+   */
+  render({ keepOpen = false } = {}) {
     this.syncControls();
-    const { moment, results } = findShops(this.index, this.filters, this.now());
+    const { moment, results } = this.find();
     $("#summary").textContent = this.summary(results.length, moment);
+    const before = keepOpen ? new Map(this.cards) : new Map();
+    const focused = document.activeElement;
     this.cards.clear();
     const list = $("#results");
     if (!results.length) {
@@ -132,6 +207,12 @@ class Helper {
       return;
     }
     list.replaceChildren(...results.map((r) => {
+      const kept = before.get(r.shop.id);
+      if (kept?.isOpen()) {
+        kept.setDistance(r.km);
+        this.cards.set(r.shop.id, kept);
+        return kept.node;
+      }
       const card = shopCard(r, {
         now: this.now,
         picked: !moment.now,
@@ -142,6 +223,7 @@ class Helper {
       this.cards.set(r.shop.id, card);
       return card.node;
     }));
+    if (keepOpen && list.contains(focused)) focused.focus({ preventScroll: true });
     // Cards rise in one after another (styles.css reads --i).
     [...list.children].forEach((node, i) => node.style.setProperty("--i", String(i)));
   }
@@ -150,13 +232,13 @@ class Helper {
   renderStats() {
     const mount = $("#stats");
     if (!mount) return;
-    const moment = momentOf(parseFilters(""), this.index.timezone, this.now());
-    const shops = this.index.shops;
-    const open = shops.filter((s) => /^(open|closing-soon)$/.test(statusAt(s.business, moment.date, moment.minutes).status)).length;
-    const book = shops.filter((s) => s.business.booking).length;
+    const shops = this.find(parseFilters("")).results;
+    const open = shops.filter((r) => /^(open|closing-soon)$/.test(r.status.status)).length;
+    const book = shops.filter((r) => r.shop.business.booking).length;
+    const what = shops.every((r) => r.shop.demo) ? "demo shop" : "local shop";
     const stat = (n, label, kind) => el("li", { class: `stat ${kind}` }, el("strong", { text: String(n) }), el("span", { text: label }));
     mount.replaceChildren(
-      stat(shops.length, shops.length === 1 ? "local shop" : "local shops", "all"),
+      stat(shops.length, shops.length === 1 ? what : `${what}s`, "all"),
       stat(open, "open now", "open"),
       stat(book, "take bookings", "book"));
   }
@@ -173,9 +255,9 @@ class Helper {
   }
 
   refreshStatuses() {
-    const moment = momentOf(this.filters, this.index.timezone, this.now());
     for (const [id, card] of this.cards) {
       const shop = this.index.shops.find((s) => s.id === id);
+      const moment = momentOf(this.filters, shop.business.timezone, this.now());
       const status = statusAt(shop.business, moment.date, moment.minutes);
       const line = card.node.querySelector(".status");
       line.className = `status ${status.status}`;
@@ -185,7 +267,7 @@ class Helper {
 
   summary(count, moment) {
     const when = moment.now ? "" : ` (times for ${dateText(moment.date)} at ${String(Math.floor(moment.minutes / 60)).padStart(2, "0")}:${String(moment.minutes % 60).padStart(2, "0")})`;
-    const of = this.index.shops.length;
+    const of = this.find(parseFilters("")).results.length;
     return count === of && !this.filters.q && !this.filters.kind && !this.filters.book && !this.filters.open
       ? `All ${of} shops${when}`
       : `${count} of ${of} shops fit${when}`;
@@ -200,7 +282,10 @@ class Helper {
   openShop(id) {
     if (!this.index.shops.some((s) => s.id === id)) return null;
     if (location.hash === "#add") location.hash = "#find";
-    if (!this.cards.has(id)) this.update(parseFilters(""));
+    if (!this.cards.has(id)) {
+      this.openId = id; // also lists a shop that is too far away
+      this.update(parseFilters(""));
+    }
     const card = this.cards.get(id);
     card.open();
     card.node.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });

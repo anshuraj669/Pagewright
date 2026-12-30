@@ -15,6 +15,7 @@
     "serve": "wrangler pages dev sites/neighbourhood --port 8200 --ip localhost --kv SHOPKIT --binding SHOPKIT_LOCAL_DEV=1 --binding LLM_UPSTREAM=http://127.0.0.1:8297/v1 --binding LLM_API_KEY=sk-test-site-key-9876 --compatibility-date 2025-06-01",
     "serve:static": "node vendor/agentify-website/scripts/serve_site.mjs sites/neighbourhood --port 8200 --open-as localhost",
     "scripted-llm": "node tools/e2e/scripted-llm.mjs",
+    "e2e:nearby": "node tools/e2e/e2e-nearby.mjs",
     "e2e:find": "node tools/e2e/e2e-find.mjs",
     "e2e:dashboard": "node tools/e2e/e2e-dashboard.mjs",
     "e2e:assistant": "node tools/e2e/e2e-assistant.mjs",

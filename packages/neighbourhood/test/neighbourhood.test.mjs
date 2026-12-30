@@ -47,8 +47,8 @@ test("index: the built site is current", async () => {
 test("index: another time zone, a wrong folder, a missing file and a double listing are refused", async () => {
   const away = { ...structuredClone(cafe), id: "away-cafe", timezone: "Asia/Kolkata" };
   const read = [{ business: cafe, problems: [] }, { business: away, problems: [] }, { business: cafe, problems: [] }];
-  const built = buildIndex({ ...list, shops: ["corner-cafe", "away-cafe", "corner-cafe"] }, read, "https://millbrook.example", "public");
-  assert.deepEqual(built.shops.map((s) => s.link), ["https://millbrook.example/s/corner-cafe/"]);
+  const built = buildIndex({ ...list, shops: ["corner-cafe", "away-cafe", "corner-cafe"] }, read, "https://shops.example", "public");
+  assert.deepEqual(built.shops.map((s) => s.link), ["https://shops.example/s/corner-cafe/"]);
   assert.deepEqual(built.not_listed.map((m) => m.problems[0].problem), ["Another time zone", "Listed twice"]);
   assert.deepEqual((await readShop("nowhere")).problems[0].reasons, ["There is no shops/nowhere/business.json."]);
   assert.equal((await readShop("../etc")).problems[0].problem, "Not a shop folder");

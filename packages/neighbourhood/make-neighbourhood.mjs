@@ -88,7 +88,7 @@ export function buildIndex(list, read, origin, target) {
       return;
     }
     seen.add(business.id);
-    shops.push({ id: business.id, link: `${base}s/${business.id}/`, data: `${base}shops/${business.id}/business.json`, business });
+    shops.push({ id: business.id, link: `${base}s/${business.id}/`, data: `${base}shops/${business.id}/business.json`, demo: true, business });
   });
   return { version: 2, name: list.name, about: list.about, timezone: list.timezone, target, page: base, shops, not_listed: notListed };
 }
@@ -126,8 +126,8 @@ async function copyCode() {
   await cp(path.join(ROOT, "vendor/agentify-website/templates/bridge/action-bridge.html"), path.join(SITE, "shop-site/bridge/action-bridge.html"));
   await rm(path.join(SITE, "runtime"), { recursive: true, force: true });
   await cp(path.join(ROOT, "vendor/agentify-website/runtime"), path.join(SITE, "runtime"), { recursive: true });
-  // Files of the earlier, multi-site layout.
-  for (const old of ["helper.css"]) await rm(path.join(SITE, old), { force: true });
+  // Files of earlier layouts and names.
+  for (const old of ["helper.css", "millbrook_helper.hocon", "millbrook_helper.network.json"]) await rm(path.join(SITE, old), { force: true });
 }
 
 function buildNetwork(network, checkOnly) {

@@ -18,7 +18,7 @@ import { SESSION_SECONDS, cleanEmail, clearedCookie, hashPassword, passwordProbl
 const MAX_BODY = 200_000;
 const MAX_DIRECTORY = 200;
 /** Web names that would be confusing as shop addresses. */
-const RESERVED = new Set(["admin", "api", "dashboard", "login", "shops", "shop-site", "s", "www", "help", "support", "millbrook"]);
+const RESERVED = new Set(["admin", "api", "dashboard", "login", "shops", "shop-site", "s", "www", "help", "support"]);
 
 export const ID_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 

@@ -27,7 +27,7 @@ test("demo shops: valid, and each one is exactly what the form makes", () => {
 });
 
 test("demo shops: one neighbourhood, with every booking channel", () => {
-  assert.deepEqual(new Set(Object.values(shops).map((b) => b.area)), new Set(["Millbrook"]));
+  assert.deepEqual(new Set(Object.values(shops).map((b) => b.area)), new Set(["Demo Town"]));
   assert.deepEqual(Object.values(shops).map((b) => b.booking.via).sort(), ["email", "phone", "whatsapp"]);
   assert.deepEqual(Object.values(shops).map((b) => b.kind).sort(), ["cafe", "health", "repair"]);
 });

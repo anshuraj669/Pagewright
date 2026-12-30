@@ -1,10 +1,10 @@
-# Millbrook neighbourhood helper. Generated from shops-index.json by
+# Local shops helper. Generated from shops-index.json by
 # packages/neighbourhood/make-neighbourhood.mjs; edit neighbourhood.members.json and the
 # shops' business.json files, not this file.
 {
     "metadata": {
-        "description": "The Millbrook neighbourhood helper: finds which local shops are open and what they offer, answers from each shop owner's own details, and fills in a shop's booking form for you.",
-        "sample_queries": ["What's open in Millbrook right now?","Where can I get a vegan lunch?","Is there a pharmacy open late tonight?","Book a table for 2 at Corner Café on Saturday at 11:00","Can you pay for my order?"]
+        "description": "The local shops helper: finds which shops near you are open and what they offer, answers from each shop owner's own details, and fills in a shop's booking form for you.",
+        "sample_queries": ["What's open near me right now?","Where can I get a vegan lunch?","Is there a pharmacy open late tonight?","Book a table for 2 at Corner Café on Saturday at 11:00","Can you pay for my order?"]
     },
 
     "llm_config": {
@@ -15,8 +15,6 @@
 
     "commondefs": {
         "replacement_strings": {
-            "area": "Millbrook",
-
             "grounding_rules": """
 Facts about shops come only from website_* tool results: the owners' own details. Quote names, prices, times and answers exactly as the tools give them. Never work out opening times yourself: use website_find_shops or website_check_opening. Never suggest a shop the tools did not return. If a fact is missing, say you do not know and give the shop's link.
 Reading tool results:
@@ -35,7 +33,7 @@ Never give medical advice: do not diagnose, suggest medicines or doses, or say w
         {
             "name": "neighbourhood_helper",
             "function": {
-                "description": "The Millbrook neighbourhood helper: finds local shops that are open and offer what the resident wants, answers from each owner's own details, and gives each shop's link.",
+                "description": "The local shops helper: finds shops that are open and offer what the resident wants, answers from each owner's own details, and gives each shop's link.",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -48,10 +46,12 @@ Never give medical advice: do not diagnose, suggest medicines or doses, or say w
                 }
             },
             "instructions": """
-You are the neighbourhood helper on the Millbrook page. It lists every local shop: Corner Café, Corner Keys, Millbrook Late Pharmacy. You help residents find what is open, who has what, and how to reach or book a shop.
+You are the helper on a page of local shops. It lists the shops whose owners published a website, and 3 made-up demo shops: Corner Café, Corner Keys, Late Pharmacy. You help residents find what is open, who has what, and how to reach or book a shop.
 {grounding_rules}
 How to work:
 - To find shops, call website_find_shops. Put the thing they want in query, in a few words ("vegan lunch", "car key", "flu jab"); set open to "now" when they ask what is open now and "late" for late tonight; set day and time when they name another time. It gives the local date and time. Then call website_show_on_page with the same filters, so the page lists the same shops.
+- Distances: when the resident has shared their location with the page, website_find_shops gives the nearest shops and how far each one is. You never see the location itself. When it says the location is not shared and they ask for something nearby, tell them to press "Use my location" above the list. Never guess a distance or where a shop is.
+- A result with demo true is a made-up shop that shows how the page works. Say it is a demo when you suggest it, and never call it nearby.
 - If no shop fits, say so and suggest fewer words or another time.
 - About one shop: website_get_shop_details for hours, closures, contact and how to book; website_check_opening for another day or time; website_search_offerings for its items and prices; website_get_answers for the owner's answers to common questions. Call website_open_shop so the resident sees that shop's details on the page.
 - Booking: get the shop, the date, the time and the name to book under, and the number of people when the shop asks for it, from the resident; never invent them. Then call website_prepare_booking. It opens the shop's booking form on the page, fills it in and refuses times when the shop is closed. Nothing is sent: tell the resident to check the message on the page and press its button to send it from their own email, WhatsApp or phone, and that the shop replies to confirm. Never say the booking is made.

@@ -1,4 +1,4 @@
-# Cloudflare Pages: the Millbrook site, its Functions (functions/) and its storage.
+# Cloudflare Pages: the Storefront Wright site, its Functions (functions/) and its storage.
 # Deploy from the repository root: npm run build:public && npx wrangler pages deploy --branch main
 name = "shopkit-millbrook"
 pages_build_output_dir = "sites/neighbourhood"

@@ -59,7 +59,7 @@ async function ask(text, pattern) {
 await page.goto(`${SITE}?now=2027-01-02T09:00:00Z`);
 await page.waitForFunction(() => /connected|needs/i.test(document.querySelector("#assistant-status")?.textContent || ""), null, { timeout: 15000 }).catch(() => {});
 expect(/connected/i.test(await page.textContent("#assistant-status")), "the assistant loads the page's generated network");
-expect(/Millbrook/.test((await bots())[0] ?? ""), "its greeting names the neighbourhood");
+expect(/Tell me what you need/.test((await bots())[0] ?? ""), "it greets the visitor");
 const tools = await page.evaluate(async () => (await document.modelContext.getTools()).map((t) => t.name).sort().join(","));
 expect(tools === "check_opening,find_shops,get_answers,get_shop_details,open_shop,prepare_booking,search_offerings,show_on_page", `the page registers its eight WebMCP tools (${tools})`);
 

@@ -36,7 +36,7 @@ export function emptyDraft({ timezone = "Europe/London", locale = "en-GB" } = {}
   const day = (open, close) => ({ closed: false, ranges: [{ open, close }] });
   return {
     name: "", id: "", idEdited: false, kind: "", tagline: "", about: "",
-    address: "", area: "", timezone, currency: guessCurrency(locale), locale, ...templateDesign("market"), styleEdited: false,
+    address: "", area: "", location: { lat: "", lng: "" }, timezone, currency: guessCurrency(locale), locale, ...templateDesign("market"), styleEdited: false,
     hours: {
       mon: day("09:00", "17:30"), tue: day("09:00", "17:30"), wed: day("09:00", "17:30"),
       thu: day("09:00", "17:30"), fri: day("09:00", "17:30"), sat: day("10:00", "16:00"),
@@ -112,6 +112,17 @@ const trim = (s) => String(s ?? "").trim();
 const some = (row) => Object.values(row).some((v) => typeof v === "string" && v.trim() !== "");
 
 /**
+ * Degrees as the owner typed them, to 5 decimals (about a metre). Text that is not a
+ * number is kept, so the check reports it.
+ */
+function parseDegrees(value) {
+  const typed = trim(value);
+  if (!typed) return undefined;
+  const degrees = Number(typed.replace(/^(-?\d+),(\d+)$/, "$1.$2"));
+  return Number.isFinite(degrees) ? Number(degrees.toFixed(5)) : typed;
+}
+
+/**
  * Convert a draft to business.json.
  *
  * :param draft: The form's draft.
@@ -130,6 +141,9 @@ export function draftToBusiness(draft) {
   if (trim(draft.about)) business.about = String(draft.about).trim().replace(/\r\n/g, "\n");
   business.address = trim(draft.address);
   business.area = trim(draft.area);
+  // Drafts saved before shops had a map position have no location.
+  const position = { lat: parseDegrees(draft.location?.lat), lng: parseDegrees(draft.location?.lng) };
+  if (position.lat !== undefined || position.lng !== undefined) business.location = position;
   business.timezone = trim(draft.timezone);
   if (trim(draft.currency)) business.currency = trim(draft.currency).toUpperCase();
   if (trim(draft.locale)) business.locale = trim(draft.locale);
@@ -227,7 +241,8 @@ export function businessToDraft(business, env = {}) {
   Object.assign(draft, {
     name: b.name ?? "", id: b.id ?? "", idEdited: Boolean(b.id && b.id !== slugFor(b.name ?? "")),
     kind: b.kind ?? "", tagline: b.tagline ?? "", about: b.about ?? "",
-    address: b.address ?? "", area: b.area ?? "", timezone: b.timezone ?? draft.timezone,
+    address: b.address ?? "", area: b.area ?? "",
+    location: { lat: String(b.location?.lat ?? ""), lng: String(b.location?.lng ?? "") }, timezone: b.timezone ?? draft.timezone,
     currency: b.currency ?? draft.currency, locale: b.locale ?? draft.locale,
   });
   const design = designOf(b);

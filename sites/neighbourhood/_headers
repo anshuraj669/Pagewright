@@ -3,7 +3,7 @@
 /agent-manifest.json
   Access-Control-Allow-Origin: *
 
-/millbrook_helper.network.json
+/local_shops_helper.network.json
   Access-Control-Allow-Origin: *
 
 /links.json

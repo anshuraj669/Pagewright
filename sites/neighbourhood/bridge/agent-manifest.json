@@ -1,7 +1,7 @@
 {
   "networks": [
     {
-      "name": "millbrook_helper"
+      "name": "local_shops_helper"
     }
   ],
   "actions": {

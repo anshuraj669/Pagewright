@@ -4,7 +4,7 @@
 // what the page's own controls do. With ?preview the page shows the owner's draft.
 
 import { installWebMCP } from "../lib/webmcp-agentify/webmcp-polyfill.js";
-import { KINDS, checkBusiness, designOf } from "../kit/business.js";
+import { KINDS, checkBusiness, designOf, mapLink } from "../kit/business.js";
 import { bookingMessage, checkBooking } from "../kit/booking.js";
 import { localNow, openingStatus, rangesOn, upcomingClosures, weekHours } from "../kit/hours.js";
 import { allTags, searchOfferings } from "../kit/search.js";
@@ -144,7 +144,7 @@ function renderHeader(business) {
   const actions = [
     business.booking ? el("a", { class: "btn btn-solid btn-big", href: "#booking", text: "Book now" }) : null,
     c.phone ? el("a", { class: "btn btn-line btn-big", href: tel(c.phone), text: `Call ${c.phone}` }) : null,
-    el("a", { class: "btn btn-ghost btn-big", href: `https://www.openstreetmap.org/search?query=${encodeURIComponent(business.address)}`, target: "_blank", rel: "noopener", text: "Directions ↗" }),
+    el("a", { class: "btn btn-ghost btn-big", href: mapLink(business), target: "_blank", rel: "noopener", text: "Directions ↗" }),
   ];
   q("#hero-actions").replaceChildren(...actions.filter(Boolean));
   const cta = q("#nav-cta");
@@ -219,7 +219,7 @@ function renderHours(business) {
   q("#closures-wrap").hidden = closures.length === 0;
   q("#address").textContent = business.address;
   q("#fact-address").textContent = business.address;
-  q("#map-link").href = `https://www.openstreetmap.org/search?query=${encodeURIComponent(business.address)}`;
+  q("#map-link").href = mapLink(business);
 }
 
 function renderFaqs(business) {

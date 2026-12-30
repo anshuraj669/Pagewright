@@ -127,7 +127,7 @@ test("tools: one shop's four reads, as WebMCP tools with read effects", async ()
   const context = new ModelContextPolyfill();
   for (const tool of sharedTools(cafe, "http://localhost:8200/?shop=corner-cafe", () => at("2026-12-12T11:00:00Z"))) await context.registerTool(tool);
   const registry = new ActionRegistry();
-  const report = await agentify({ context })({ register: (d) => registry.register({ base: "http://localhost:8200", network: "millbrook_helper" }, d) });
+  const report = await agentify({ context })({ register: (d) => registry.register({ base: "http://localhost:8200", network: "local_shops_helper" }, d) });
   assert.deepEqual(report.skipped, []);
   const effects = Object.fromEntries(report.actions.map((a) => [a.name, a.effect]));
   assert.deepEqual(effects, { get_shop_info: "read", check_opening: "read", search_offerings: "read", get_answers: "read" });

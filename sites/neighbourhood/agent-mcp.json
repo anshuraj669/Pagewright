@@ -1,6 +1,6 @@
 {
   "protocol": "nsdeploy-agent-mcp/v1",
-  "network": "millbrook_helper",
+  "network": "local_shops_helper",
   "front_man": "neighbourhood_helper",
   "available": false,
   "reason": "This is a static bundle; a public MCP facade requires an application host."

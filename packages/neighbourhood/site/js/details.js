@@ -2,7 +2,8 @@
 // (about, opening hours, everything it offers, the owner's answers, contact and booking).
 // The "Add your shop" preview draws a shop with the same functions, so an owner sees
 // exactly what residents will see.
-import { KINDS } from "../kit/business.js";
+import { KINDS, mapLink } from "../kit/business.js";
+import { distanceText } from "./near.js";
 import { bookingMessage, checkBooking } from "../kit/booking.js";
 import { dateText, localNow, upcomingClosures, weekHours } from "../kit/hours.js";
 import { searchOfferings } from "../kit/search.js";
@@ -124,7 +125,7 @@ export function shopDetails(business, now = () => new Date()) {
     el("section", { class: "contact" },
       el("h3", { text: "Find and contact" }),
       el("ul", { class: "plain" },
-        el("li", {}, business.address, " · ", el("a", { href: `https://www.openstreetmap.org/search?query=${encodeURIComponent(business.address)}`, target: "_blank", rel: "noopener", text: "Map" })),
+        el("li", {}, business.address, " · ", el("a", { href: mapLink(business), target: "_blank", rel: "noopener", text: "Map" })),
         c.phone ? el("li", {}, el("a", { href: telOf(c.phone), text: `Call ${c.phone}` })) : null,
         c.whatsapp ? el("li", {}, el("a", { href: `https://wa.me/${c.whatsapp.replace(/\D/g, "")}`, target: "_blank", rel: "noopener", text: "Message on WhatsApp" })) : null,
         c.email ? el("li", {}, el("a", { href: `mailto:${c.email}`, text: c.email })) : null,
@@ -147,21 +148,24 @@ export function shopDetails(business, now = () => new Date()) {
  * One shop's card: name, status, where, matching items or the owner's answer, actions,
  * and a "Details" button that opens shopDetails() inside it.
  *
- * :param result: {shop, status, late, items, answer} from findShops(), or the same shape.
+ * :param result: {shop, status, late, items, answer, km} from findShops(), or the same shape.
  * :param options: {now, picked: a picked day and time (statuses say "then"), open: start
  *   with the details open, onToggle(id, open), showLate}
- * :return: {node, open(), close(), booking()}: the card and its controls.
+ * :return: {node, open(), close(), booking(), setDistance(km)}: the card and its controls.
  */
-export function shopCard({ shop, status, late, items = [], answer = null }, options = {}) {
+export function shopCard({ shop, status, late, items = [], answer = null, km = null }, options = {}) {
   const b = shop.business;
   const now = options.now ?? (() => new Date());
   const toggle = el("button", { type: "button", class: "btn details-toggle", "aria-expanded": "false", "aria-controls": `details-${b.id}`, text: "Details" });
   const initials = b.name.split(/\s+/).filter((w) => /^[\p{L}\p{N}]/u.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
   const head = el("div", { class: "shop-head" },
     el("span", { class: "monogram", "aria-hidden": "true", text: initials || "•" }),
-    el("h2", {}, el("a", { href: shop.link ?? `?shop=${b.id}`, text: b.name })),
+    el("h2", {}, el("a", { href: shop.link ?? `?shop=${b.id}`, text: b.name }), shop.demo ? el("span", { class: "demo-tag", title: "A made-up shop that shows how this page works", text: "Demo" }) : null),
     el("span", { class: `status ${status.status}`, text: options.picked ? thenText(status.text) : status.text }));
-  const where = el("p", { class: "where", text: `${KINDS[b.kind]} · ${b.address}${late && options.showLate ? " · open after 10pm" : ""}` });
+  const distance = el("strong", { class: "distance" });
+  const setDistance = (to) => { distance.textContent = to === null ? "" : `${distanceText(to)} · `; };
+  setDistance(km);
+  const where = el("p", { class: "where" }, distance, `${KINDS[b.kind]} · ${b.address}${late && options.showLate ? " · open after 10pm" : ""}`);
   const tagline = b.tagline ? el("p", { class: "tagline", text: b.tagline }) : null;
   const found = items.length
     ? el("ul", { class: "items", "aria-label": `Matches at ${b.name}` }, ...items.map((item) => el("li", {},
@@ -200,6 +204,7 @@ export function shopCard({ shop, status, late, items = [], answer = null }, opti
       options.onToggle?.(b.id, false);
     },
     booking: () => controls.open().booking,
+    setDistance,
   };
   toggle.addEventListener("click", () => (details ? controls.close() : controls.open()));
   card.querySelector("[data-book]")?.addEventListener("click", () => {

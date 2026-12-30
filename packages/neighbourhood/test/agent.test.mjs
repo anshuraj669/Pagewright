@@ -35,12 +35,12 @@ function fakePage() {
 test("agent: one network, one front agent, no partner sites", () => {
   const config = parseHocon(hoconForHelper(index));
   assert.deepEqual(validateNetwork(new AgentNetwork(config, helperNetwork(index))).errors, []);
-  assert.equal(helperNetwork(index), "millbrook_helper");
+  assert.equal(helperNetwork(index), "local_shops_helper");
   assert.deepEqual(config.tools.map((t) => t.name), [FRONT_AGENT]);
   assert.deepEqual(config.tools[0].tools, [], "it calls no other site");
   assert.equal(config.link_labels, undefined);
   const instructions = config.tools[0].instructions;
-  assert.match(instructions, /Corner Café, Corner Keys, Millbrook Late Pharmacy/);
+  assert.match(instructions, /Corner Café, Corner Keys, Late Pharmacy/);
   assert.match(instructions, /website_prepare_booking/);
   assert.ok(!/Bob's Bikes/.test(JSON.stringify(config)), "the refused shop is not mentioned");
 });
@@ -77,7 +77,7 @@ test("tools: effects come from the WebMCP annotations: five reads, three writes,
   const context = new ModelContextPolyfill();
   for (const tool of pageTools(fakePage())) await context.registerTool(tool);
   const registry = new ActionRegistry();
-  const report = await agentify({ context })({ register: (d) => registry.register({ base: "http://localhost:8200", network: "millbrook_helper" }, d) });
+  const report = await agentify({ context })({ register: (d) => registry.register({ base: "http://localhost:8200", network: "local_shops_helper" }, d) });
   assert.deepEqual(report.skipped, []);
   const effects = Object.fromEntries(report.actions.map((a) => [a.name, a.effect]));
   assert.deepEqual(effects, {
@@ -103,7 +103,7 @@ test("tools: find_shops gives the facts and each shop's link", () => {
 test("tools: one shop's details, opening, offerings and answers, by name", () => {
   const tools = Object.fromEntries(readTools(index, SAT_9).map((t) => [t.name, t]));
   const details = tools.get_shop_details.execute({ shop: "late pharmacy" });
-  assert.equal(details.name, "Millbrook Late Pharmacy");
+  assert.equal(details.name, "Late Pharmacy");
   assert.ok(details.week_hours.includes("Friday: 08:00–02:00"));
   assert.equal(details.booking.via, "phone");
   assert.equal(tools.check_opening.execute({ shop: "Corner Keys", date: "2027-01-03" }).hours, "Closed");
@@ -114,7 +114,7 @@ test("tools: one shop's details, opening, offerings and answers, by name", () =>
   assert.equal(answers.link, "http://localhost:8200/s/corner-cafe/");
   const missing = tools.get_shop_details.execute({ shop: "Bob's Bikes" });
   assert.equal(missing.ok, false);
-  assert.match(missing.reason, /Listed: Corner Café, Corner Keys, Millbrook Late Pharmacy/);
+  assert.match(missing.reason, /Listed: Corner Café, Corner Keys, Late Pharmacy/);
   assert.equal(shopByName(index, ""), undefined);
 });
 

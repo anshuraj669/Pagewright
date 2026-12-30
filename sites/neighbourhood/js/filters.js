@@ -2,11 +2,12 @@
 // answers the page and the assistant's tools, so a resident and an agent always get the
 // same shops for the same question.
 //
-// Opening times come from Storefront Wright's own hours.js, in the neighbourhood's time zone
-// (the build refuses a shop in another zone).
+// Opening times come from Storefront Wright's own hours.js, each shop in its own time zone:
+// "now" is the same moment everywhere, and a picked day and time is the shop's local time.
 
 import { KINDS, KIND_NOUNS } from "../kit/business.js";
 import { addDays, localNow, statusAt } from "../kit/hours.js";
+import { NEARBY_KM, distanceTo } from "./near.js";
 import { findAnswers, matches, searchOfferings, words } from "../kit/search.js";
 
 /** "Open late" means still open at this minute of the evening (22:00). */
@@ -82,10 +83,10 @@ export function toggleQuick(quick, filters) {
 }
 
 /**
- * The moment the filters ask about, in the neighbourhood's time zone.
+ * The moment the filters ask about, in one time zone: a shop's, or the visitor's.
  *
  * :param filters: Filters with day and time, or neither for now.
- * :param timezone: The neighbourhood's time zone.
+ * :param timezone: The time zone.
  * :param at: The current moment.
  * :return: {date, minutes, now: boolean}
  */
@@ -110,8 +111,16 @@ function shopWords(business) {
 
 const covers = matches;
 
+/** Where a shop comes in the list: near the visitor, position not known, then the demos. */
+function groupOf(shop, km) {
+  if (shop.demo) return 2;
+  return km === null ? 1 : 0;
+}
+
 /**
- * The shops that fit the filters, with what matched, best first.
+ * The shops that fit the filters, with what matched, best first. Owners' shops come before
+ * the demos. When the visitor's position is known, nearby shops come first with their
+ * distance, and shops further than NEARBY_KM are left out and only counted.
  *
  * A shop fits a search when every word is found somewhere in it: its name, kind, address,
  * offerings or the owner's answers. Its best-matching offerings come with it, in the
@@ -120,18 +129,23 @@ const covers = matches;
  * :param index: The parsed shops-index.json.
  * :param filters: As parseFilters gives.
  * :param at: The current moment (a Date), for "now".
- * :return: {moment, results: [{shop, status, late, items, answer}]}
+ * :param options: {near: the visitor's {lat, lng} or null, keep: the web name of a shop to
+ *   list however far it is}
+ * :return: {moment, farAway: how many fitting shops are too far,
+ *   results: [{shop, status, late, items, answer, km: a number or null}]}
  */
-export function findShops(index, filters, at = new Date()) {
+export function findShops(index, filters, at = new Date(), { near = null, keep = "" } = {}) {
   const moment = momentOf(filters, index.timezone, at);
   const wanted = words(filters.q);
   const results = [];
+  let farAway = 0;
   for (const shop of index.shops) {
     const b = shop.business;
     if (filters.kind && b.kind !== filters.kind) continue;
     if (filters.book && !b.booking) continue;
-    const status = statusAt(b, moment.date, moment.minutes);
-    const late = statusAt(b, moment.date, LATE).open;
+    const there = momentOf(filters, b.timezone, at);
+    const status = statusAt(b, there.date, there.minutes);
+    const late = statusAt(b, there.date, LATE).open;
     if (filters.open === "now" && !status.open) continue;
     if (filters.open === "late" && !late) continue;
 
@@ -152,8 +166,13 @@ export function findShops(index, filters, at = new Date()) {
       items = (full.length ? full : answer ? [] : offers.items).slice(0, 3);
       score = full.length * 3 + (wanted.every((w) => covers(w, shopWords(b))) ? 4 : 0) + items.length + (answer ? 2 : 0);
     }
-    results.push({ shop, status, late, items, answer, score });
+    const km = distanceTo(shop, near);
+    if (km !== null && km > NEARBY_KM && shop.id !== keep) {
+      farAway += 1;
+      continue;
+    }
+    results.push({ shop, status, late, items, answer, score, km });
   }
-  results.sort((a, b) => (b.status.open - a.status.open) || (b.score - a.score) || a.shop.business.name.localeCompare(b.shop.business.name));
-  return { moment, results };
+  results.sort((a, b) => (groupOf(a.shop, a.km) - groupOf(b.shop, b.km)) || (b.status.open - a.status.open) || (b.score - a.score) || ((a.km ?? 0) - (b.km ?? 0)) || a.shop.business.name.localeCompare(b.shop.business.name));
+  return { moment, farAway, results };
 }

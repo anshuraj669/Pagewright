@@ -127,6 +127,14 @@
             <label class="field">Address <input data-path="address" maxlength="200" autocomplete="street-address" required></label>
             <label class="field">Area or neighbourhood <input data-path="area" maxlength="60" required></label>
           </div>
+          <div class="field" data-field="location">Position on the map <span class="hint">So people nearby can find you. Press the button while you are at the shop, or type the numbers. The position is shown publicly on your website, so leave it empty if you work from home.</span>
+            <div class="grid two">
+              <label class="field">Latitude <input data-path="location.lat" inputmode="text" maxlength="20" autocomplete="off" placeholder="51.5072"></label>
+              <label class="field">Longitude <input data-path="location.lng" inputmode="text" maxlength="20" autocomplete="off" placeholder="-0.1276"></label>
+            </div>
+            <button type="button" id="use-location" class="quiet small">Use my current location</button>
+            <p id="location-note" class="hint" role="status"></p>
+          </div>
           <details class="more-fields">
             <summary>Time zone and currency</summary>
             <div class="grid two">

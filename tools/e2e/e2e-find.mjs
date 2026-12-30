@@ -24,7 +24,7 @@ const expect = (ok, what) => {
 };
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, headless: true });
-const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
+const page = await browser.newPage({ viewport: { width: 1280, height: 1000 }, timezoneId: "Europe/London" });
 const problems = [];
 page.on("pageerror", (e) => problems.push(`[pageerror] ${e.message}`));
 page.on("console", (m) => { if (m.type() === "error") problems.push(`[console] ${m.text()}`); });
@@ -37,7 +37,7 @@ const quick = (id) => page.click(`[data-quick="${id}"]`).then(settle);
 // ---------- 1. everything, on a Saturday morning
 await page.goto(`${HELPER}?${SAT_11}`);
 await page.waitForSelector("#results .shop");
-expect((await page.textContent("h1")) === "Shops in Millbrook", "the page is named after the neighbourhood");
+expect((await page.textContent("h1")) === "Local shops", "without a location, the page lists local shops everywhere");
 expect(!(await page.isVisible("#time")), "the time box is hidden while the page shows now");
 expect((await summary()) === "All 3 shops", `all three shops are listed (${await summary()})`);
 expect((await page.textContent('[data-shop="corner-cafe"] .status')).startsWith("Open until 16:00"), "the café's opening is worked out for the shop's own time");
